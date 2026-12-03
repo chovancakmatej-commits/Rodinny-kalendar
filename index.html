@@ -2274,6 +2274,24 @@ html.ssmode, html.ssmode body { background: #16202c; }
 
   setInterval(tick, 10000);
   setInterval(load, RELOAD_MIN * 60000);
+  // Self-update: the app stays open for days, so check every 5 min whether a new version was deployed
+  // and reload once nobody has touched the screen for a minute (not while sleeping or with a dialog open)
+  let appVer = null, newVer = false;
+  async function checkVer() {
+    try {
+      const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const t = await r.text(); let h = 0;
+      for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+      if (appVer === null) appVer = h; else if (h !== appVer) newVer = true;
+    } catch (e) {}
+  }
+  checkVer();
+  setInterval(async () => {
+    if (!newVer) await checkVer();
+    const dlgOpen = [...document.querySelectorAll('.lock')].some(d => !d.hidden);
+    if (newVer && !sleepBy && $('sleep').hidden && !dlgOpen && Date.now() - lastAct > 60000) location.reload();
+  }, 5 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   load();
   armIdle();
