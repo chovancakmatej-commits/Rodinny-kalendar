@@ -255,6 +255,15 @@ button.link { font: inherit; font-size: .8rem; color: var(--muted); background: 
 .tasks .exp span { font-size: .72rem; }
 .tasks .exp.on { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .tasks .exp:focus-visible { outline: 3px solid var(--p-work); outline-offset: 2px; }
+.tasks .folder { display: flex; gap: 12px; align-items: center; width: 100%; padding: 11px 6px; border: 0; border-radius: 10px; background: none;
+  font: inherit; font-size: 1.05rem; color: var(--ink); text-align: left; cursor: pointer; }
+.tasks .folder:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.tasks .folder:focus-visible { outline: 3px solid var(--p-work); outline-offset: 2px; }
+.tasks .folder svg { width: 24px; height: 24px; flex: none; color: var(--p-wife); }
+.tasks .folder .fn { flex: 1; min-width: 0; font-weight: 600; }
+.tasks .folder .meta { font-weight: 400; }
+.tasks .folder .fc { flex: none; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 40px; border-radius: 20px; }
+.tasks .folder[aria-expanded="true"] .fc { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .subbox { margin: 0 0 8px 36px; padding-left: 10px; border-left: 2px solid var(--line); }
 .subbox .tasks label { padding: 6px 4px; font-size: .95rem; }
 .subbox .addrow { margin-top: 4px; }
@@ -1627,6 +1636,37 @@ html.ssmode, html.ssmode body { background: #16202c; }
     }
     return li;
   }
+  // A list someone made for themselves in Todoist (e.g. Janka's "Mine"): shown folded like subtasks
+  function isPersonal(pid) {
+    return !!(todo.token && todo.shareId && pid && pid !== todo.shareId && !(todo.inboxes && todo.inboxes.has(pid)));
+  }
+  let openFolders = new Set();
+  try { openFolders = new Set(JSON.parse(store.get('kal-folders') || '[]')); } catch (e) {}
+  function folderItem(pid, items) {
+    const li = document.createElement('li'), k = String(pid), expanded = openFolders.has(k);
+    li.className = 'fold';
+    const toks = (todo.projToks && todo.projToks[pid]) || [];
+    const owner = toks.length === 1 && tdTokens().length > 1 ? todo.names[toks[0]] || '' : '';
+    const name = todo.projects[pid] || 'Zoznam';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'folder'; b.setAttribute('aria-expanded', String(expanded));
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>' +
+      '<span class="fn">' + esc(name) + (owner ? '<span class="meta">' + esc(owner) + '</span>' : '') + '</span>' +
+      '<span class="fc">' + items.length + ' ▾</span>';
+    b.addEventListener('click', () => { expanded ? openFolders.delete(k) : openFolders.add(k); store.set('kal-folders', JSON.stringify([...openFolders])); renderTasks(); });
+    li.appendChild(b);
+    if (expanded) {
+      const ul = document.createElement('ul'); ul.className = 'tasks subtasks';
+      items.forEach(t => ul.appendChild(taskItem(t, false)));
+      const f = document.createElement('form'); f.className = 'addrow';
+      f.innerHTML = '<input type="text" placeholder="Nová úloha" aria-label="Pridať úlohu do ' + esc(name) + '"><button type="submit">+</button>';
+      f.addEventListener('submit', ev => { ev.preventDefault(); const v = f.querySelector('input').value.trim(); if (v) addTask(v, pid, null); });
+      const box = document.createElement('div'); box.className = 'subbox';
+      box.appendChild(ul); box.appendChild(f); li.appendChild(box);
+    }
+    return li;
+  }
   async function complete(t, done) {
     if (!todo.token) { t.src.done = done; saveLocal(); renderTasks(); return; }
     if (done) {
@@ -1682,7 +1722,15 @@ html.ssmode, html.ssmode body { background: #16202c; }
     if (todo.error) $('tasks').insertAdjacentHTML('beforeend', '<li class="empty">' + esc(todo.error) + '</li>');
     if (tab === 'open') {
       if (!list.length) $('tasks').insertAdjacentHTML('beforeend', '<li class="empty">Žiadne otvorené úlohy.</li>');
-      list.forEach(t => $('tasks').appendChild(taskItem(t, true)));
+      // Personal lists (any project besides the shared Rodina and the Inboxes) fold into one row each
+      const folders = new Map();
+      list.forEach(t => {
+        if (isPersonal(t.projectId)) {
+          if (!folders.has(t.projectId)) folders.set(t.projectId, []);
+          folders.get(t.projectId).push(t);
+        } else $('tasks').appendChild(taskItem(t, true));
+      });
+      folders.forEach((items, pid) => $('tasks').appendChild(folderItem(pid, items)));
     } else {
       if (!done.length) $('tasks').insertAdjacentHTML('beforeend', '<li class="empty">Zatiaľ nič splnené.</li>');
       done.forEach(t => $('tasks').appendChild(taskItem(t, true)));
