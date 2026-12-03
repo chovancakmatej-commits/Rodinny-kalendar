@@ -207,7 +207,15 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 0.8rem; text-tran
 .addrow button, button.ss { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
 .addrow button:focus-visible, button.ss:focus-visible, .addrow input:focus-visible { outline: 3px solid var(--p-work); outline-offset: 2px; }
 .foot { padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); }
-.foot .note { flex-basis: 100%; }
+.foot { padding-top: 10px; }
+.foot .note { flex-basis: 100%; font-size: .75rem; }
+.ibtns { display: flex; gap: 8px; flex: none; }
+button.ss.ib { width: 52px; height: 44px; padding: 0; display: grid; place-items: center; position: relative; }
+button.ss.ib svg { width: 26px; height: 26px; }
+#tdBtn .tdok { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--panel); font-size: .7rem; line-height: 18px; text-align: center; display: none; }
+#tdBtn.on .tdok { display: block; }
+#tdBtn:not(.on) svg { opacity: .45; }
+#clearDone { flex: none; }
 
 .tasks .empty { color: var(--muted); padding: 10px 6px; }
 .todohead { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
@@ -599,12 +607,12 @@ html.ssmode, html.ssmode body { background: #16202c; }
     </form>
     <div class="foot">
       <button class="ss" id="clearDone" type="button" hidden>Vymazať hotové</button>
-      <button class="ss" id="ssBtn" type="button">Slideshow</button>
-      <button class="ss" id="phBtn" type="button">Fotky</button>
-      <button class="ss" id="slBtn" type="button">☾ Spánok</button>
-      <button class="ss" id="spBtn" type="button">♫ Spotify</button>
-      <button class="ss" id="tdBtn" type="button">Todoist</button>
-      <span class="note"><span id="status">Načítavam kalendár…</span> · slideshow po <span id="idleS">45</span> s nečinnosti</span>
+      <div class="ibtns">
+        <button class="ss ib" id="slBtn" type="button" aria-label="Spánok" title="Spánok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <button class="ss ib" id="spBtn" type="button" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.2c3.8-1.1 7.8-.8 11.2 1M7 12.4c3.1-.9 6.4-.6 9.2.9M7.6 15.4c2.4-.6 4.9-.4 7 .7" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+        <button class="ss ib" id="tdBtn" type="button" aria-label="Todoist" title="Todoist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e44332"/><path d="M5.5 8.2l4.2 2.3 8.8-4.8M5.5 12.2l4.2 2.3 8.8-4.8M5.5 16.2l4.2 2.3 8.8-4.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tdok" aria-hidden="true">✓</span></button>
+      </div>
+      <span class="note"><span id="status">Načítavam kalendár…</span> · šetrič po <span id="idleS">45</span> s</span>
     </div>
   </aside>
 </div>
@@ -1382,7 +1390,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
   // More Todoist accounts (e.g. Janka): their tasks are shown together with the main account's, each change goes through the owner's token
   try { todo.extra = JSON.parse(store.get('kal-todoist-extra') || '[]') || []; } catch (e) {}
   const tdTokens = () => todo.token ? [todo.token].concat(todo.extra.map(x => x.token)) : [];
-  function syncTdBtn() { $('tdBtn').textContent = todo.token ? '✓ Todoist' : '+ Todoist'; }
+  function syncTdBtn() { const b = $('tdBtn'); b.classList.toggle('on', !!todo.token); b.title = todo.token ? 'Todoist (pripojený)' : 'Pripojiť Todoist'; }
   $('tdBtn').addEventListener('click', () => {
     $('tdErr').textContent = ''; $('tdToken').value = ''; $('tdOff').hidden = !todo.token;
     const names = tdTokens().map(t => todo.names[t] || 'účet');
@@ -2045,7 +2053,6 @@ html.ssmode, html.ssmode body { background: #16202c; }
       d.appendChild(x); $('phGrid').appendChild(d);
     });
   }
-  $('phBtn').addEventListener('click', () => { renderPhotos(); $('phDlg').hidden = false; });
   $('phClose').addEventListener('click', () => { $('phDlg').hidden = true; armIdle(); });
   $('phAdd').addEventListener('click', () => $('phFile').click());
   $('phFile').addEventListener('change', async e => {
@@ -2075,7 +2082,6 @@ html.ssmode, html.ssmode body { background: #16202c; }
   }).observe(show, { attributes: true, attributeFilter: ['hidden'] });
   function armIdle() { clearTimeout(idleTimer); if (show.hidden) idleTimer = setTimeout(startShow, IDLE_S * 1000); }
   $('idleS').textContent = IDLE_S;
-  $('ssBtn').addEventListener('click', e => { e.stopPropagation(); clearTimeout(idleTimer); startShow(); });
   show.addEventListener('click', stopShow);
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (show.hidden) armIdle(); }, { passive: true }));
 
