@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -38,6 +38,16 @@ jobs:
           mkdir -p _site
           cp index.html manifest.webmanifest sw.js icon-*.png _site/
           if [ -f data.enc.json ]; then cp data.enc.json _site/; fi
+      # Second copy of the (encrypted) data on the 'data' branch, served by raw.githubusercontent.com,
+      # for when github.io does not answer on the tablet's network. One commit, overwritten each time.
+      - name: Záložná kópia dát
+        if: hashFiles('data.enc.json') != ''
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/data && cp data.enc.json /tmp/data/ && cd /tmp/data
+          git init -q -b data && git add data.enc.json
+          git -c user.name='github-actions' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Kalendár (zašifrované dáta)'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data:data
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

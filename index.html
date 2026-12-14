@@ -1384,19 +1384,26 @@ html.ssmode, html.ssmode body { background: #16202c; }
 
   // The encrypted data of the last successful download stays on the device, so a network hiccup
   // (e.g. Wi-Fi not ready after the night) shows the last real calendar instead of sample events
+  const CAL_SRC = ['data.enc.json', 'https://raw.githubusercontent.com/chovancakmatej-commits/Rodinny-kalendar/data/data.enc.json'];
   async function load() {
     clearTimeout(calRetry);
     let enc = null, why = '';
-    try {
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
-      const res = await fetch('data.enc.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(to);
-      if (res.ok) {
-        const t = await res.text();
-        try { enc = JSON.parse(t); } catch (e) { why = 'súbor nie je JSON: ' + t.slice(0, 40).replace(/\s+/g, ' '); }
-        if (enc && !enc.ct) { enc = null; why = 'poškodený súbor'; }
-      } else why = 'chyba servera ' + res.status;
-    } catch (e) { why = e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez spojenia: ' + ((e && e.message) || e); }
+    // Main copy on GitHub Pages, backup copy on raw.githubusercontent.com (same encrypted file)
+    for (const src of CAL_SRC) {
+      let w = '';
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+        const res = await fetch(src + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+        clearTimeout(to);
+        if (res.ok) {
+          const t = await res.text();
+          try { enc = JSON.parse(t); } catch (e) { w = t ? 'súbor nie je JSON: ' + t.slice(0, 40).replace(/\s+/g, ' ') : 'prázdny súbor'; }
+          if (enc && !enc.ct) { enc = null; w = 'poškodený súbor'; }
+        } else w = 'chyba servera ' + res.status;
+      } catch (e) { w = e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez spojenia: ' + ((e && e.message) || e); }
+      if (enc) break;
+      why += (why ? '; ' : '') + (src.startsWith('http') ? 'záloha' : 'github.io') + ': ' + w;
+    }
     let fresh = !!enc;
     if (enc) {
       const raw = JSON.stringify(enc);
