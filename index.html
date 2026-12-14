@@ -1391,9 +1391,12 @@ html.ssmode, html.ssmode body { background: #16202c; }
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
       const res = await fetch('data.enc.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
       clearTimeout(to);
-      if (res.ok) { enc = await res.json(); if (!enc || !enc.ct) { enc = null; why = 'poškodený súbor'; } }
-      else why = 'chyba servera ' + res.status;
-    } catch (e) { why = e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez internetu'; }
+      if (res.ok) {
+        const t = await res.text();
+        try { enc = JSON.parse(t); } catch (e) { why = 'súbor nie je JSON: ' + t.slice(0, 40).replace(/\s+/g, ' '); }
+        if (enc && !enc.ct) { enc = null; why = 'poškodený súbor'; }
+      } else why = 'chyba servera ' + res.status;
+    } catch (e) { why = e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez spojenia: ' + ((e && e.message) || e); }
     let fresh = !!enc;
     if (enc) {
       const raw = JSON.stringify(enc);
@@ -1413,7 +1416,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
         setStatus('⚠ Kalendár sa nepodarilo stiahnuť (' + why + ') · skúšam znova', true);
       } else if (!events.length || demo) {
         demo = true; events = demoEvents(); render();
-        setStatus('Ukážkové dáta, kalendár ešte nie je pripojený');
+        setStatus('Ukážkové dáta – kalendár sa nepodarilo stiahnuť (' + why + ')', true);
       }
       return;
     }
