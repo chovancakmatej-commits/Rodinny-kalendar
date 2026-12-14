@@ -209,6 +209,7 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 0.8rem; text-tran
 .foot { padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); }
 .foot { padding-top: 10px; }
 .foot .note { flex-basis: 100%; font-size: .75rem; }
+#status.warn { color: #e5533d; font-weight: 600; }
 .ibtns { display: flex; gap: 8px; flex: none; }
 button.ss.ib { width: 52px; height: 44px; padding: 0; display: grid; place-items: center; position: relative; }
 button.ss.ib svg { width: 26px; height: 26px; }
@@ -1343,16 +1344,26 @@ html.ssmode, html.ssmode body { background: #16202c; }
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  function setStatus(text) { $('status').textContent = text; }
+  function setStatus(text, warn) { $('status').textContent = text; $('status').classList.toggle('warn', !!warn); }
 
-  function apply(d) {
+  let calUpdated = null;   // time the shown calendar data was built on the server
+  let calFailSince = 0;    // first failed download in a row (0 = last download worked)
+  let calRetry = null;
+  const calStamp = up => (sameDay(up, new Date()) ? '' : up.toLocaleDateString('sk-SK') + ' ') + hm(up);
+  function apply(d, stale) {
     demo = false;
     events = fromData(d);
-    const up = new Date(d.updated);
-    setStatus('Kalendár aktualizovaný ' + (sameDay(up, new Date()) ? '' : up.toLocaleDateString('sk-SK') + ' ') + hm(up) + (d.errors && d.errors.length ? ' · nenačítaný kalendár č. ' + d.errors.join(', ') : ''));
+    calUpdated = new Date(d.updated);
+    if (stale) calStatusFail(stale);
+    else {
+      const old = Date.now() - calUpdated > 90 * 60000;   // the server rebuilds every few minutes
+      setStatus((old ? '⚠ Kalendár je zastaraný, posledná aktualizácia ' : 'Kalendár aktualizovaný ') + calStamp(calUpdated) + (d.errors && d.errors.length ? ' · nenačítaný kalendár č. ' + d.errors.join(', ') : ''), old || (d.errors && d.errors.length));
+    }
     render();
   }
-
+  function calStatusFail(why) {
+    setStatus('⚠ Kalendár sa nepodarilo stiahnuť (' + why + ') · zobrazený stav z ' + (calUpdated ? calStamp(calUpdated) : '?') + ' · skúšam znova', true);
+  }
   let pendingEnc = null;
   function showLock(enc, msg) {
     pendingEnc = enc;
@@ -1374,24 +1385,65 @@ html.ssmode, html.ssmode body { background: #16202c; }
     }
   });
 
+  // The encrypted data of the last successful download stays on the device, so a network hiccup
+  // (e.g. Wi-Fi not ready after the night) shows the last real calendar instead of sample events
+  const CAL_SRC = ['data.enc.json', 'https://raw.githubusercontent.com/chovancakmatej-commits/Rodinny-kalendar/data/data.enc.json'];
   async function load() {
-    let enc = null;
-    try {
-      const res = await fetch('data.enc.json?t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) enc = await res.json();
-    } catch (e) {}
+    clearTimeout(calRetry);
+    // Both copies at once (GitHub Pages + raw.githubusercontent.com), the newer one wins:
+    // either host can be unreachable or keep serving an old version
+    let why = '';
+    const got = await Promise.all(CAL_SRC.map(async src => {
+      const name = src.startsWith('http') ? 'záloha' : 'github.io';
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+        const res = await fetch(src + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+        if (!res.ok) { clearTimeout(to); throw name + ': chyba servera ' + res.status; }
+        const t = await res.text(); clearTimeout(to);
+        let j = null; try { j = JSON.parse(t); } catch (e) {}
+        if (!j || !j.ct) throw name + ': ' + (t ? 'poškodený súbor' : 'prázdny súbor');
+        return j;
+      } catch (e) {
+        why += (why ? '; ' : '') + (typeof e === 'string' ? e : name + ': ' + (e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez spojenia: ' + ((e && e.message) || e)));
+        return null;
+      }
+    }));
+    let enc = got.filter(Boolean).sort((x, y) => String(y.at || '').localeCompare(String(x.at || '')))[0] || null;
+    let fresh = !!enc;
+    if (enc) {
+      const raw = JSON.stringify(enc);
+      if (raw.length < 3e6) store.set('kal-cal-enc', raw);
+      calFailSince = 0;
+    } else {
+      if (!calFailSince) calFailSince = Date.now();
+      // retry soon instead of waiting for the regular 2-minute check
+      calRetry = setTimeout(load, Date.now() - calFailSince < 5 * 60000 ? 20000 : 60000);
+      try { enc = JSON.parse(store.get('kal-cal-enc') || 'null'); } catch (e) {}
+    }
+    const pass = store.get('kal-pass');
     if (!enc) {
-      if (!events.length || demo) {
+      if (pass) {
+        // The calendar was set up on this device: never show made-up events, just say what is wrong
+        if (demo) { demo = false; events = []; render(); }
+        setStatus('⚠ Kalendár sa nepodarilo stiahnuť (' + why + ') · skúšam znova', true);
+      } else if (!events.length || demo) {
         demo = true; events = demoEvents(); render();
-        setStatus('Ukážkové dáta, kalendár ešte nie je pripojený');
+        setStatus('Ukážkové dáta – kalendár sa nepodarilo stiahnuť (' + why + ')', true);
       }
       return;
     }
-    const pass = store.get('kal-pass');
+    if (!fresh && events.length && !demo) { calStatusFail(why); return; }   // keep what is already shown
     if (!pass) { if ($('lock').hidden) showLock(enc); else pendingEnc = enc; return; }
-    try { apply(await decrypt(pass, enc)); }
-    catch (e) { store.del('kal-pass'); showLock(enc, 'Heslo sa zmenilo, zadaj ho znova.'); }
+    let d;
+    try { d = await decrypt(pass, enc); }
+    catch (e) {
+      if (fresh) { store.del('kal-pass'); showLock(enc, 'Heslo sa zmenilo, zadaj ho znova.'); }
+      else setStatus('⚠ Kalendár sa nepodarilo stiahnuť (' + why + ') · skúšam znova', true);
+      return;
+    }
+    apply(d, fresh ? '' : why);
   }
+  window.addEventListener('online', () => { if (calFailSince) load(); });
 
   // ---------- to-do: Todoist when connected on this device, otherwise kept locally ----------
   const DONE_DAYS = 30;
@@ -2324,14 +2376,18 @@ html.ssmode, html.ssmode body { background: #16202c; }
   setInterval(load, RELOAD_MIN * 60000);
   // Self-update: the app stays open for days, so check every 5 min whether a new version was deployed
   // and reload once nobody has touched the screen for a minute (not while sleeping or with a dialog open)
-  let appVer = null, newVer = false;
+  let appVer = null, seenVer = null, newVer = false;
   async function checkVer() {
     try {
       const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return;
       const t = await r.text(); let h = 0;
+      // only a complete copy of this app counts (a cut-off or foreign page must not trigger a reload)
+      if (!t.includes('id="status"') || !/<\/html>\s*$/.test(t)) return;
       for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
-      if (appVer === null) appVer = h; else if (h !== appVer) newVer = true;
+      if (appVer === null) appVer = h;
+      else if (h !== appVer) { if (h === seenVer) newVer = true; seenVer = h; }   // same new version seen twice in a row
+      else seenVer = null;
     } catch (e) {}
   }
   checkVer();
@@ -2347,6 +2403,8 @@ html.ssmode, html.ssmode body { background: #16202c; }
 </script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Ask the browser not to clear this app's storage (password, Todoist tokens, photos) when the device is short on space
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // Screen stays on while the app is open, except in sleep mode, when Android may switch it off as usual
 let wakeLock = null, sleeping = false;
 async function keepAwake() { try { if (!sleeping && navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
