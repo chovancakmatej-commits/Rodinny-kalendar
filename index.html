@@ -2376,14 +2376,18 @@ html.ssmode, html.ssmode body { background: #16202c; }
   setInterval(load, RELOAD_MIN * 60000);
   // Self-update: the app stays open for days, so check every 5 min whether a new version was deployed
   // and reload once nobody has touched the screen for a minute (not while sleeping or with a dialog open)
-  let appVer = null, newVer = false;
+  let appVer = null, seenVer = null, newVer = false;
   async function checkVer() {
     try {
       const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return;
       const t = await r.text(); let h = 0;
+      // only a complete copy of this app counts (a cut-off or foreign page must not trigger a reload)
+      if (!t.includes('id="status"') || !/<\/html>\s*$/.test(t)) return;
       for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
-      if (appVer === null) appVer = h; else if (h !== appVer) newVer = true;
+      if (appVer === null) appVer = h;
+      else if (h !== appVer) { if (h === seenVer) newVer = true; seenVer = h; }   // same new version seen twice in a row
+      else seenVer = null;
     } catch (e) {}
   }
   checkVer();
