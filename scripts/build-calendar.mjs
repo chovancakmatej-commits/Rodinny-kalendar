@@ -295,5 +295,7 @@ for (const [i, cal] of calendars.entries()) {
   }
 }
 events.sort((x, y) => (x.s < y.s ? -1 : x.s > y.s ? 1 : 0));
-writeFileSync('data.enc.json', JSON.stringify(await encrypt({ updated: new Date().toISOString(), errors, events })));
+const updated = new Date().toISOString();
+// 'at' is the build time in plain text, so the tablet can pick the newer of its two copies without decrypting
+writeFileSync('data.enc.json', JSON.stringify({ ...(await encrypt({ updated, errors, events })), at: updated }));
 console.log(`Spolu ${events.length} udalostí zapísaných do data.enc.json`);

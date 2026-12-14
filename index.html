@@ -1355,7 +1355,10 @@ html.ssmode, html.ssmode body { background: #16202c; }
     events = fromData(d);
     calUpdated = new Date(d.updated);
     if (stale) calStatusFail(stale);
-    else setStatus('Kalendár aktualizovaný ' + calStamp(calUpdated) + (d.errors && d.errors.length ? ' · nenačítaný kalendár č. ' + d.errors.join(', ') : ''), d.errors && d.errors.length);
+    else {
+      const old = Date.now() - calUpdated > 90 * 60000;   // the server rebuilds every few minutes
+      setStatus((old ? '⚠ Kalendár je zastaraný, posledná aktualizácia ' : 'Kalendár aktualizovaný ') + calStamp(calUpdated) + (d.errors && d.errors.length ? ' · nenačítaný kalendár č. ' + d.errors.join(', ') : ''), old || (d.errors && d.errors.length));
+    }
     render();
   }
   function calStatusFail(why) {
@@ -1387,23 +1390,25 @@ html.ssmode, html.ssmode body { background: #16202c; }
   const CAL_SRC = ['data.enc.json', 'https://raw.githubusercontent.com/chovancakmatej-commits/Rodinny-kalendar/data/data.enc.json'];
   async function load() {
     clearTimeout(calRetry);
-    let enc = null, why = '';
-    // Main copy on GitHub Pages, backup copy on raw.githubusercontent.com (same encrypted file)
-    for (const src of CAL_SRC) {
-      let w = '';
+    // Both copies at once (GitHub Pages + raw.githubusercontent.com), the newer one wins:
+    // either host can be unreachable or keep serving an old version
+    let why = '';
+    const got = await Promise.all(CAL_SRC.map(async src => {
+      const name = src.startsWith('http') ? 'záloha' : 'github.io';
       try {
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
         const res = await fetch(src + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
-        clearTimeout(to);
-        if (res.ok) {
-          const t = await res.text();
-          try { enc = JSON.parse(t); } catch (e) { w = t ? 'súbor nie je JSON: ' + t.slice(0, 40).replace(/\s+/g, ' ') : 'prázdny súbor'; }
-          if (enc && !enc.ct) { enc = null; w = 'poškodený súbor'; }
-        } else w = 'chyba servera ' + res.status;
-      } catch (e) { w = e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez spojenia: ' + ((e && e.message) || e); }
-      if (enc) break;
-      why += (why ? '; ' : '') + (src.startsWith('http') ? 'záloha' : 'github.io') + ': ' + w;
-    }
+        if (!res.ok) { clearTimeout(to); throw name + ': chyba servera ' + res.status; }
+        const t = await res.text(); clearTimeout(to);
+        let j = null; try { j = JSON.parse(t); } catch (e) {}
+        if (!j || !j.ct) throw name + ': ' + (t ? 'poškodený súbor' : 'prázdny súbor');
+        return j;
+      } catch (e) {
+        why += (why ? '; ' : '') + (typeof e === 'string' ? e : name + ': ' + (e && e.name === 'AbortError' ? 'server neodpovedá' : 'bez spojenia: ' + ((e && e.message) || e)));
+        return null;
+      }
+    }));
+    let enc = got.filter(Boolean).sort((x, y) => String(y.at || '').localeCompare(String(x.at || '')))[0] || null;
     let fresh = !!enc;
     if (enc) {
       const raw = JSON.stringify(enc);
