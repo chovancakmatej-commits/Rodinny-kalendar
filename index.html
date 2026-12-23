@@ -210,8 +210,8 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 0.8rem; text-tran
 .foot { padding-top: 10px; }
 .foot .note { flex-basis: 100%; font-size: .75rem; }
 #status.warn { color: #e5533d; font-weight: 600; }
-.ibtns { display: flex; gap: 8px; flex: 1 1 auto; min-width: 0; }
-.ibtns > button.ss.ib { flex: 1 1 0; min-width: 40px; max-width: 52px; }
+.ibtns { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.ibtns > button.ss.ib { flex: 1 1 0; min-width: 36px; max-width: 52px; }
 button.ss.ib { width: 52px; height: 44px; padding: 0; display: grid; place-items: center; position: relative; }
 button.ss.ib svg { width: 26px; height: 26px; }
 #tdBtn .tdok { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--panel); font-size: .7rem; line-height: 18px; text-align: center; display: none; }
@@ -322,9 +322,8 @@ button.link { font: inherit; font-size: .8rem; color: var(--muted); background: 
 .show { position: fixed; inset: 0; z-index: 50; background: #000; cursor: pointer; overflow: hidden; }
 /* While the screensaver is on, the strip above the page (system bar area on the tablet) is dark too */
 html.ssmode, html.ssmode body { background: #16202c; }
-.slide { position: absolute; inset: -4%; opacity: 0; transition: opacity 1.6s ease; background-size: cover; }
-.slide.on { opacity: 1; animation: kb 12s linear forwards; }
-@keyframes kb { from { transform: scale(1); } to { transform: scale(1.08) translate(-1%, -1%); } }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; background-size: cover; }
+.slide.on { opacity: 1; }
 /* Screensaver: glass cards over the photos, or over a calm geometric background when there are none */
 .ssbg { position: absolute; inset: 0; background: linear-gradient(135deg, #16202c, #23324a 55%, #2c2440); overflow: hidden; }
 .ssbg i { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .55; animation: drift 40s ease-in-out infinite alternate; }
@@ -578,12 +577,12 @@ html.ssmode, html.ssmode body { background: #16202c; }
   .sftasks { padding: 6px 10px; } .sftasks li { font-size: .78rem; }
   .show .cap { display: none; }
 }
-.slide.photo { background-color: #000; background-position: center; }
+.slide.photo { background-color: #000; background-position: center; filter: brightness(.42) saturate(.85); }
 .phbox { width: min(640px, 100%); max-height: calc(100dvh - 32px); }
 .phgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; overflow-y: auto; min-height: 0; max-height: 46dvh; }
 .phgrid div { position: relative; aspect-ratio: 1; border-radius: 8px; background: var(--line) center / cover; }
 .phgrid button { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: .9rem; background: rgba(0,0,0,.6); color: #fff; }
-@media (prefers-reduced-motion: reduce) { .slide.on { animation: none; } .slide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
 
 /* Phone: let the page scroll instead of squeezing the calendar to nothing */
 @media (max-height: 560px), (max-width: 820px) {
@@ -648,6 +647,8 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 .ssdeco { position: absolute; left: 0; bottom: 0; width: calc(100% - min(440px, 38vw) - 48px); height: 28vh; pointer-events: none; }
 .show.hasdeco:not(.hasphotos) .ssmain { top: 41%; }
 .show.hasphotos .ssdeco { display: none; }
+/* Own picture for the skin: nothing of ours on top of it (no band, no snow) */
+body:has(#show.ownbg:not([hidden])) .skband { display: none; }
 .xmcard { display: flex; flex-direction: column; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); overflow: hidden; }
 .xmcard.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 .lockbox .xmcard button.xmpick { display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; }
@@ -735,6 +736,7 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
       <button class="ss" id="clearDone" type="button" hidden>Vymazať hotové</button>
       <div class="ibtns">
         <button class="ss ib" id="xmBtn" type="button" aria-label="Vianočný mód" title="Vianočný mód"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg></button>
+        <button class="ss ib" id="ssBtn" type="button" aria-label="Šetrič obrazovky" title="Šetrič obrazovky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 11l3-3 3 3 2-2 2 2"/></svg></button>
         <button class="ss ib" id="slBtn" type="button" aria-label="Spánok" title="Spánok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
         <button class="ss ib" id="spBtn" type="button" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.2c3.8-1.1 7.8-.8 11.2 1M7 12.4c3.1-.9 6.4-.6 9.2.9M7.6 15.4c2.4-.6 4.9-.4 7 .7" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg></button>
         <button class="ss ib" id="tdBtn" type="button" aria-label="Todoist" title="Todoist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e44332"/><path d="M5.5 8.2l4.2 2.3 8.8-4.8M5.5 12.2l4.2 2.3 8.8-4.8M5.5 16.2l4.2 2.3 8.8-4.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tdok" aria-hidden="true">✓</span></button>
@@ -2258,6 +2260,7 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
     });
     $('ssBg').hidden = use.length > 0;
     show.classList.toggle('hasphotos', use.length > 0);
+    show.classList.toggle('ownbg', own.length > 0);
     si = 0;
   }
   const db = new Promise((res, rej) => {
@@ -2329,8 +2332,9 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
   let si = 0;
   let sTimer = null, idleTimer = null;
   buildSlides(); loadPhotos();
-  function next() { if (!slides.length) return; slides.forEach(s => s.classList.remove('on')); void slides[si].offsetWidth; slides[si].classList.add('on'); si = (si + 1) % slides.length; }
+  function next() { if (!slides.length || (slides.length === 1 && slides[0].classList.contains('on'))) return; slides.forEach(s => s.classList.remove('on')); void slides[si].offsetWidth; slides[si].classList.add('on'); si = (si + 1) % slides.length; }
   function startShow() { if (!$('lock').hidden || !$('tdDlg').hidden || !$('phDlg').hidden || !$('evDlg').hidden || !$('wxDlg').hidden || !$('padDlg').hidden || !$('nmDlg').hidden || !$('slDlg').hidden || !$('xmDlg').hidden || !$('sleep').hidden || !$('spDlg').hidden) return; show.hidden = false; renderSsDay(); spPoll(); next(); sTimer = setInterval(next, 8000); }
+  $('ssBtn').addEventListener('click', e => { e.stopPropagation(); clearTimeout(idleTimer); startShow(); });
   function stopShow() { show.hidden = true; clearInterval(sTimer); armIdle(); markTasksSeen(); }
   // Dark root background and status bar colour while the screensaver is visible
   new MutationObserver(() => {
@@ -2756,6 +2760,7 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
       if (t - last < 33) return;                      // ~30 fps is plenty for snow
       const dt = Math.min((t - last) / 1000, .1); last = t;
       const saver = !$('show').hidden, kind = SK[state.skin].kind;
+      if (saver && $('show').classList.contains('ownbg')) { if (flakes.length) { flakes = []; ctx.clearRect(0, 0, W, H); } return; }
       const light = !saver && kind === 'dot' && getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 450;
       const want = Math.round(W * H / (saver ? (kind === 'dot' ? 8000 : 14000) : 26000));
       while (flakes.length < want) flakes.push(flake(false));
