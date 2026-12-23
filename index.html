@@ -578,6 +578,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
   .show .cap { display: none; }
 }
 .slide.photo { background-color: #000; background-position: center; filter: brightness(.42) saturate(.85); }
+.phspeed select { font: inherit; font-size: 1rem; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-left: 8px; }
 .phbox { width: min(640px, 100%); max-height: calc(100dvh - 32px); }
 .phgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; overflow-y: auto; min-height: 0; max-height: 46dvh; }
 .phgrid div { position: relative; aspect-ratio: 1; border-radius: 8px; background: var(--line) center / cover; }
@@ -772,6 +773,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     <h1 id="phTitle">Fotky do slideshow</h1>
     <p id="phInfo"></p>
     <div class="phgrid" id="phGrid"></div>
+    <label class="nmrow phspeed">Zmeniť obrázok každých <select id="phSpeed"><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="900">15 min</option></select></label>
     <input type="file" id="phFile" accept="image/*" multiple hidden>
     <div class="row"><button type="button" id="phAdd">Pridať fotky</button><button type="button" class="sec" id="phClose">Hotovo</button></div>
     <button type="button" class="sec" id="phClear" hidden>Odstrániť všetky fotky</button>
@@ -2329,11 +2331,18 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     const ids = photos.filter(p => p.skin === editSkin).map(p => p.id);
     await dbDo('readwrite', st => { ids.forEach(id => st.delete(id)); }); loadPhotos();
   });
+  // How long each picture stays (per device, kal-slide-s), default 1 minute
+  const slideMs = () => Math.max(5, +store.get('kal-slide-s') || 60) * 1000;
+  $('phSpeed').value = String(slideMs() / 1000);
+  $('phSpeed').addEventListener('change', () => {
+    store.set('kal-slide-s', $('phSpeed').value);
+    if (!show.hidden) { clearInterval(sTimer); sTimer = setInterval(next, slideMs()); }
+  });
   let si = 0;
   let sTimer = null, idleTimer = null;
   buildSlides(); loadPhotos();
   function next() { if (!slides.length || (slides.length === 1 && slides[0].classList.contains('on'))) return; slides.forEach(s => s.classList.remove('on')); void slides[si].offsetWidth; slides[si].classList.add('on'); si = (si + 1) % slides.length; }
-  function startShow() { if (!$('lock').hidden || !$('tdDlg').hidden || !$('phDlg').hidden || !$('evDlg').hidden || !$('wxDlg').hidden || !$('padDlg').hidden || !$('nmDlg').hidden || !$('slDlg').hidden || !$('xmDlg').hidden || !$('sleep').hidden || !$('spDlg').hidden) return; show.hidden = false; renderSsDay(); spPoll(); next(); sTimer = setInterval(next, 8000); }
+  function startShow() { if (!$('lock').hidden || !$('tdDlg').hidden || !$('phDlg').hidden || !$('evDlg').hidden || !$('wxDlg').hidden || !$('padDlg').hidden || !$('nmDlg').hidden || !$('slDlg').hidden || !$('xmDlg').hidden || !$('sleep').hidden || !$('spDlg').hidden) return; show.hidden = false; renderSsDay(); spPoll(); next(); sTimer = setInterval(next, slideMs()); }
   $('ssBtn').addEventListener('click', e => { e.stopPropagation(); clearTimeout(idleTimer); startShow(); });
   function stopShow() { show.hidden = true; clearInterval(sTimer); armIdle(); markTasksSeen(); }
   // Dark root background and status bar colour while the screensaver is visible
