@@ -646,7 +646,13 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 .ssxm { font-family: var(--display); font-size: clamp(1rem, 3vh, 1.5rem); font-weight: 600; letter-spacing: .06em; color: var(--sk-a, #f1d48c); margin-top: 6px; }
 .xmas .ssframe { border-color: color-mix(in srgb, var(--sk-a) 45%, transparent); }
 .ssdeco { position: absolute; left: 0; bottom: 0; width: calc(100% - min(440px, 38vw) - 48px); height: 28vh; pointer-events: none; }
-.show.hasdeco .ssmain { top: 41%; }
+.show.hasdeco:not(.hasphotos) .ssmain { top: 41%; }
+.show.hasphotos .ssdeco { display: none; }
+.xmcard { display: flex; flex-direction: column; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); overflow: hidden; }
+.xmcard.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.lockbox .xmcard button.xmpick { display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; }
+.lockbox .xmcard button.xmph { margin: 0 10px 10px; padding: 6px 10px; font-size: .85rem; font-weight: 600; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--ink); }
+.xmprev .phcnt { position: absolute; inset: 0; background: center / cover; }
 .ssdeco svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ssdeco[hidden] { display: none; }
 /* Motif animations (all slow and quiet) */
@@ -664,8 +670,6 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 /* Skin picker */
 .xmbox { width: min(820px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
 .xmgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.lockbox .xmgrid button { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-align: left; }
-.lockbox .xmgrid button.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 .xmprev { height: 92px; position: relative; overflow: hidden; }
 .xmprev svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
 .xmname { padding: 8px 12px 10px; font-size: 1rem; }
@@ -763,7 +767,7 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 
 <div class="lock" id="phDlg" hidden>
   <div class="lockbox phbox">
-    <h1>Fotky do slideshow</h1>
+    <h1 id="phTitle">Fotky do slideshow</h1>
     <p id="phInfo"></p>
     <div class="phgrid" id="phGrid"></div>
     <input type="file" id="phFile" accept="image/*" multiple hidden>
@@ -2241,15 +2245,19 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 
   // ---------- slideshow: family photos picked on this device (kept in IndexedDB), geometric background until then ----------
   const show = $('show');
-  let slides = [], photos = [];   // photos: { id, url }
+  let slides = [], photos = [];   // photos: { id, url, skin } – skin set = background picked for that Christmas skin
+  let activeSkin = '', editSkin = '';   // skin shown now / skin whose backgrounds the photo dialog edits
   function buildSlides() {
     slides.forEach(s => s.remove());
-    const list = photos.map(p => 'url("' + p.url + '")').sort(() => Math.random() - .5);
+    const own = activeSkin ? photos.filter(p => p.skin === activeSkin) : [];
+    const use = own.length ? own : photos.filter(p => !p.skin);
+    const list = use.map(p => 'url("' + p.url + '")').sort(() => Math.random() - .5);
     slides = list.map(bg => {
       const s = document.createElement('div'); s.className = 'slide photo';
       s.style.backgroundImage = bg; show.insertBefore(s, show.firstChild); return s;
     });
-    $('ssBg').hidden = photos.length > 0;
+    $('ssBg').hidden = use.length > 0;
+    show.classList.toggle('hasphotos', use.length > 0);
     si = 0;
   }
   const db = new Promise((res, rej) => {
@@ -2271,7 +2279,7 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
     try {
       const rows = await dbDo('readonly', st => st.getAll()) || [];
       photos.forEach(p => URL.revokeObjectURL(p.url));
-      photos = rows.map(r => ({ id: r.id, url: URL.createObjectURL(r.blob) }));
+      photos = rows.map(r => ({ id: r.id, skin: r.skin || '', url: URL.createObjectURL(r.blob) }));
     } catch (e) { photos = []; }
     buildSlides(); renderPhotos();
   }
@@ -2284,32 +2292,39 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
     return new Promise(res => c.toBlob(res, 'image/jpeg', .85));
   }
   function renderPhotos() {
-    $('phInfo').textContent = photos.length
-      ? photos.length + ' ' + (photos.length === 1 ? 'fotka' : photos.length < 5 ? 'fotky' : 'fotiek') + ' v tomto zariadení. Slideshow ich strieda náhodne.'
+    const mine = photos.filter(p => p.skin === editSkin), n = mine.length;
+    const cnt = n + ' ' + (n === 1 ? 'obrázok' : n < 5 ? 'obrázky' : 'obrázkov');
+    $('phInfo').textContent = editSkin
+      ? (n ? cnt + ' pre tento skin. Keď je skin zapnutý, šetrič ich strieda namiesto kresby. Ostávajú len v tomto tablete.'
+           : 'Zatiaľ žiadne pozadia. Vyber obrázky z galérie tabletu, uložia sa len v tomto zariadení a nikam sa nenahrajú.')
+      : n ? n + ' ' + (n === 1 ? 'fotka' : n < 5 ? 'fotky' : 'fotiek') + ' v tomto zariadení. Slideshow ich strieda náhodne.'
       : 'Zatiaľ žiadne fotky. Vyber ich z galérie tabletu, uložia sa len v tomto zariadení.';
-    $('phClear').hidden = !photos.length;
+    $('phClear').hidden = !n;
+    $('phClear').textContent = editSkin ? 'Odstrániť všetky pozadia skinu' : 'Odstrániť všetky fotky';
+    $('phAdd').textContent = editSkin ? 'Pridať obrázky' : 'Pridať fotky';
     $('phGrid').innerHTML = '';
-    photos.forEach(p => {
+    mine.forEach(p => {
       const d = document.createElement('div'); d.style.backgroundImage = 'url("' + p.url + '")';
       const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Odstrániť fotku');
       x.addEventListener('click', async () => { await dbDo('readwrite', st => st.delete(p.id)); loadPhotos(); });
       d.appendChild(x); $('phGrid').appendChild(d);
     });
   }
-  $('phClose').addEventListener('click', () => { $('phDlg').hidden = true; armIdle(); });
+  $('phClose').addEventListener('click', () => { $('phDlg').hidden = true; armIdle(); if (editSkin) { editSkin = ''; window.kalXmasPicker && window.kalXmasPicker(); } });
   $('phAdd').addEventListener('click', () => $('phFile').click());
   $('phFile').addEventListener('change', async e => {
     const files = [...e.target.files]; e.target.value = '';
     let n = 0;
     for (const f of files) {
       $('phInfo').textContent = 'Ukladám ' + (++n) + ' / ' + files.length + '…';
-      try { const blob = await shrink(f); if (blob) await dbDo('readwrite', st => st.add({ blob, added: Date.now() })); } catch (err) {}
+      try { const blob = await shrink(f); if (blob) await dbDo('readwrite', st => st.add(editSkin ? { blob, skin: editSkin, added: Date.now() } : { blob, added: Date.now() })); } catch (err) {}
     }
     loadPhotos();
   });
   $('phClear').addEventListener('click', async () => {
-    if (!confirm('Odstrániť všetky fotky zo slideshow?')) return;
-    await dbDo('readwrite', st => st.clear()); loadPhotos();
+    if (!confirm(editSkin ? 'Odstrániť všetky pozadia tohto skinu?' : 'Odstrániť všetky fotky zo slideshow?')) return;
+    const ids = photos.filter(p => p.skin === editSkin).map(p => p.id);
+    await dbDo('readwrite', st => { ids.forEach(id => st.delete(id)); }); loadPhotos();
   });
   let si = 0;
   let sTimer = null, idleTimer = null;
@@ -2773,6 +2788,8 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
       const root = document.documentElement;
       if (state.on) root.dataset.skin = state.skin; else delete root.dataset.skin;
       document.body.classList.toggle('xmas', state.on);
+      const sk = state.on ? state.skin : '';
+      if (sk !== activeSkin) { activeSkin = sk; buildSlides(); }
       $('xmBtn').classList.toggle('xon', state.on);
       $('xmBtn').setAttribute('aria-pressed', state.on);
       const gr = state.on ? greeting(new Date()) : '';
@@ -2788,21 +2805,26 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
       const cur = cfg();
       $('xmGrid').innerHTML = ORDER.map(id => {
         const s = SK[id], prev = s.deco();
-        return '<button type="button" data-skin="' + id + '" class="' + (cur.on && cur.skin === id ? 'on' : '') + '">' +
-          '<div class="xmprev" data-skin="' + id + '" style="background:var(--sg)">' + (prev ? '<svg viewBox="0 0 440 220" preserveAspectRatio="xMidYMax ' + 'meet' + '">' + prev + '</svg>' : '') + '</div>' +
-          '<div class="xmname">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></div></button>';
+        const own = photos.filter(p => p.skin === id), n = own.length;
+        return '<div class="xmcard' + (cur.on && cur.skin === id ? ' on' : '') + '"><button type="button" class="xmpick" data-skin="' + id + '">' +
+          '<div class="xmprev" data-skin="' + id + '" style="background:var(--sg)">' + (n ? '<div class="phcnt" style="background-image:url(&quot;' + own[0].url + '&quot;)"></div>' : prev ? '<svg viewBox="0 0 440 220" preserveAspectRatio="xMidYMax meet">' + prev + '</svg>' : '') + '</div>' +
+          '<div class="xmname">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></div></button>' +
+          '<button type="button" class="xmph" data-ph="' + id + '">' + (n ? '🖼 Pozadia: ' + n : '🖼 Pridať pozadia') + '</button></div>';
       }).join('') +
-        '<button type="button" data-skin="" class="' + (cur.on ? '' : 'on') + '"><div class="xmprev" style="background:linear-gradient(140deg,#16202c,#23324a 55%,#2c2440)"></div><div class="xmname">Vypnuté<small>Bežný vzhľad bez snehu</small></div></button>';
+        '<div class="xmcard' + (cur.on ? '' : ' on') + '"><button type="button" class="xmpick" data-skin=""><div class="xmprev" style="background:linear-gradient(140deg,#16202c,#23324a 55%,#2c2440)"></div><div class="xmname">Vypnuté<small>Bežný vzhľad bez snehu</small></div></button></div>';
       // previews use each skin's own colours
       $('xmGrid').querySelectorAll('.xmprev[data-skin]').forEach(p => p.classList.add('skprev-' + p.dataset.skin));
       $('xmDlg').hidden = false;
     }
     $('xmGrid').addEventListener('click', e => {
+      const ph = e.target.closest('button[data-ph]');
+      if (ph) { editSkin = ph.dataset.ph; $('phTitle').textContent = 'Pozadia: ' + SK[editSkin].name; renderPhotos(); $('xmDlg').hidden = true; $('phDlg').hidden = false; return; }
       const b = e.target.closest('button[data-skin]'); if (!b) return;
       const id = b.dataset.skin; save(!!id, id || cfg().skin); $('xmDlg').hidden = true;
     });
     $('xmClose').addEventListener('click', () => { $('xmDlg').hidden = true; });
     $('xmBtn').addEventListener('click', openPicker);
+    window.kalXmasPicker = openPicker;
     addEventListener('resize', () => { if (raf) size(); draw(); });
     document.addEventListener('visibilitychange', apply);
     new MutationObserver(apply).observe($('sleep'), { attributes: true, attributeFilter: ['hidden'] });
