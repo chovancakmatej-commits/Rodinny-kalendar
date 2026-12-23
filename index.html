@@ -647,7 +647,7 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 .ssdeco { position: absolute; left: 0; bottom: 0; width: calc(100% - min(440px, 38vw) - 48px); height: 28vh; pointer-events: none; }
 .show.hasdeco:not(.hasphotos) .ssmain { top: 41%; }
 .show.hasphotos .ssdeco { display: none; }
-/* Own picture for the skin: nothing of ours on top of it (no band, no snow) */
+/* Own picture for the skin: no band or drawing on top of it (snow stays) */
 body:has(#show.ownbg:not([hidden])) .skband { display: none; }
 .xmcard { display: flex; flex-direction: column; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); overflow: hidden; }
 .xmcard.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
@@ -2760,7 +2760,6 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
       if (t - last < 33) return;                      // ~30 fps is plenty for snow
       const dt = Math.min((t - last) / 1000, .1); last = t;
       const saver = !$('show').hidden, kind = SK[state.skin].kind;
-      if (saver && $('show').classList.contains('ownbg')) { if (flakes.length) { flakes = []; ctx.clearRect(0, 0, W, H); } return; }
       const light = !saver && kind === 'dot' && getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 450;
       const want = Math.round(W * H / (saver ? (kind === 'dot' ? 8000 : 14000) : 26000));
       while (flakes.length < want) flakes.push(flake(false));
