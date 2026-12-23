@@ -606,15 +606,72 @@ html.ssmode, html.ssmode body { background: #16202c; }
   .next { margin-left: 0; }
 }
 
-/* Christmas mode: gentle snowfall + festive screensaver colours (kal-xmas, on by itself 1 Dec – 6 Jan) */
+/* Christmas mode: snowfall + a film-inspired skin that restyles the main screen and the screensaver
+   (kal-xmas = { season, on, skin }; on by itself 1 Dec – 6 Jan; ❄ opens the skin picker) */
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 52; pointer-events: none; }
-button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
-.xmas .ssbg { background: linear-gradient(140deg, #0c1a26, #12302b 55%, #2a1420); }
-.xmas .ssbg i:nth-child(1) { background: radial-gradient(circle at 35% 35%, #1f6a52, transparent 70%); }
-.xmas .ssbg i:nth-child(2) { background: radial-gradient(circle at 50% 50%, #9a2a37, transparent 70%); }
-.xmas .ssbg i:nth-child(3) { background: radial-gradient(circle, rgba(214,170,84,.75), transparent 70%); }
-.xmas .ssbg i:nth-child(4) { background: linear-gradient(135deg, rgba(240,210,140,.55), transparent 75%); }
-.ssxm { font-family: var(--display); font-size: clamp(1rem, 3vh, 1.5rem); font-weight: 600; letter-spacing: .06em; color: #f1d48c; margin-top: 6px; }
+button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb, var(--sk-a, #2f86d8) 60%, transparent); }
+:root[data-skin], .xmprev { color-scheme: dark; --sk-a: #f1d48c;
+  --sg: linear-gradient(140deg, #0c1a26, #12302b 55%, #2a1420); --o1: #1f6a52; --o2: #9a2a37; --o3: rgba(214,170,84,.75); --o4: rgba(240,210,140,.55); }
+:root[data-skin="homealone"], .skprev-homealone { --bg: #170b0a; --panel: #261412; --line: #4a2a24; --ink: #fbeee0; --muted: #c9a99a; --now: #ff6b5e; --today: #e0b04a; --today-ink: #261412; --sk-a: #e0b04a;
+  --sg: linear-gradient(160deg, #0b1220, #1d0f14 60%, #3a1210); --o1: #b3261e; --o2: #1e6b3a; --o3: rgba(255,190,90,.7); --o4: rgba(255,214,140,.5); }
+:root[data-skin="grinch"], .skprev-grinch { --bg: #0b170c; --panel: #132416; --line: #2a4a2c; --ink: #effbe0; --muted: #a4c58f; --now: #ff5d6c; --today: #8bd43f; --today-ink: #132416; --sk-a: #9ee04f;
+  --sg: linear-gradient(150deg, #071208, #12301a 55%, #2b3a0c); --o1: #4f9a1c; --o2: #b81d3a; --o3: rgba(160,230,80,.6); --o4: rgba(230,80,100,.45); }
+:root[data-skin="elf"], .skprev-elf { --bg: #0e1b12; --panel: #17291c; --line: #2f4a33; --ink: #fff8dc; --muted: #cfcfa0; --now: #ff5a4f; --today: #ffd23f; --today-ink: #17291c; --sk-a: #ffd23f;
+  --sg: linear-gradient(140deg, #0c2414, #17361f 55%, #3a1614); --o1: #2f8f3e; --o2: #d8322b; --o3: rgba(255,210,63,.7); --o4: rgba(255,255,255,.35); }
+:root[data-skin="polar"], .skprev-polar { --bg: #060b1a; --panel: #0f1830; --line: #26355e; --ink: #f3ecd9; --muted: #a9b0c6; --now: #ff7a5e; --today: #d9b25c; --today-ink: #0f1830; --sk-a: #e3bf6a;
+  --display: Georgia, "Times New Roman", serif;
+  --sg: linear-gradient(175deg, #040816, #0b1636 60%, #1a2a52); --o1: #24407e; --o2: #3a2a6e; --o3: rgba(227,191,106,.55); --o4: rgba(200,210,255,.3); }
+:root[data-skin="mrazik"], .skprev-mrazik { --bg: #08131e; --panel: #102234; --line: #2b4a66; --ink: #eef8ff; --muted: #a3c6dd; --now: #ff7d8a; --today: #a8e6ff; --today-ink: #102234; --sk-a: #b5ecff;
+  --sg: linear-gradient(160deg, #061424, #0f2e4a 55%, #1d4a6a); --o1: #2d78b4; --o2: #7fb8e6; --o3: rgba(220,245,255,.55); --o4: rgba(160,220,255,.45); }
+:root[data-skin="perinbaba"], .skprev-perinbaba { --bg: #17161d; --panel: #24222c; --line: #403c4c; --ink: #fbf7f0; --muted: #c2bacb; --now: #ff8a80; --today: #f3e3c3; --today-ink: #24222c; --sk-a: #f6e7c8;
+  --sg: linear-gradient(170deg, #1c1b2e, #3a3552 55%, #6b5a6e); --o1: #8c7fb8; --o2: #e8c8d8; --o3: rgba(255,245,225,.6); --o4: rgba(255,255,255,.4); }
+:root[data-skin="oriesky"], .skprev-oriesky { --bg: #0e150f; --panel: #1a2219; --line: #364230; --ink: #f6f0e2; --muted: #bdb59b; --now: #ff7a66; --today: #c98b4a; --today-ink: #1a2219; --sk-a: #d9a066;
+  --display: Georgia, "Times New Roman", serif;
+  --sg: linear-gradient(165deg, #0b1424, #1c2b3a 50%, #3a3a3a); --o1: #2f5a46; --o2: #8a5a2e; --o3: rgba(240,220,180,.5); --o4: rgba(255,255,255,.35); }
+:root[data-skin] .panel { border-color: color-mix(in srgb, var(--sk-a) 28%, var(--line)); }
+:root[data-skin] h2 { color: color-mix(in srgb, var(--sk-a) 70%, var(--muted)); }
+:root[data-skin] .app { padding-top: 22px; }
+:root[data-skin="homealone"] .panel { background-image: repeating-linear-gradient(0deg, rgba(179,38,30,.07) 0 14px, transparent 14px 28px), repeating-linear-gradient(90deg, rgba(30,107,58,.07) 0 14px, transparent 14px 28px); }
+:root[data-skin="elf"] .panel { box-shadow: inset 0 3px 0 #ffd23f; }
+:root[data-skin="polar"] .panel { box-shadow: inset 0 0 0 1px rgba(227,191,106,.12); }
+:root[data-skin="mrazik"] .panel { background-image: linear-gradient(180deg, rgba(181,236,255,.07), transparent 40%); }
+.skband { position: fixed; left: 0; right: 0; top: 0; height: 22px; z-index: 51; pointer-events: none; overflow: visible; }
+.skband svg { display: block; width: 100%; height: 26px; overflow: visible; }
+.skband[hidden] { display: none; }
+.xmas .ssbg { background: var(--sg); }
+.xmas .ssbg i:nth-child(1) { background: radial-gradient(circle at 35% 35%, var(--o1), transparent 70%); }
+.xmas .ssbg i:nth-child(2) { background: radial-gradient(circle at 50% 50%, var(--o2), transparent 70%); }
+.xmas .ssbg i:nth-child(3) { background: radial-gradient(circle, var(--o3), transparent 70%); }
+.xmas .ssbg i:nth-child(4) { background: linear-gradient(135deg, var(--o4), transparent 75%); }
+.ssxm { font-family: var(--display); font-size: clamp(1rem, 3vh, 1.5rem); font-weight: 600; letter-spacing: .06em; color: var(--sk-a, #f1d48c); margin-top: 6px; }
+.xmas .ssframe { border-color: color-mix(in srgb, var(--sk-a) 45%, transparent); }
+.ssdeco { position: absolute; left: 0; bottom: 0; width: calc(100% - min(440px, 38vw) - 48px); height: 28vh; pointer-events: none; }
+.show.hasdeco .ssmain { top: 41%; }
+.ssdeco svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ssdeco[hidden] { display: none; }
+/* Motif animations (all slow and quiet) */
+.tw { animation: tw 2.4s ease-in-out infinite; }
+@keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.grow { transform-box: fill-box; transform-origin: center; animation: grow 9s ease-in-out infinite; }
+@keyframes grow { 0%, 15% { transform: scale(1); } 45%, 70% { transform: scale(1.9); } 100% { transform: scale(1); } }
+.train { transform-box: view-box; transform-origin: 0 205px; animation: train 36s linear infinite; }
+@keyframes train { from { transform: translateX(-420px) scale(.62); } to { transform: translateX(460px) scale(.62); } }
+.puff { transform-box: fill-box; transform-origin: center; animation: puff 2.6s ease-out infinite; }
+@keyframes puff { from { opacity: .7; transform: translate(0, 0) scale(.6); } to { opacity: 0; transform: translate(-30px, -50px) scale(2.2); } }
+.sway { transform-box: fill-box; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.glowpulse { animation: tw 5s ease-in-out infinite; }
+/* Skin picker */
+.xmbox { width: min(820px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
+.xmgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lockbox .xmgrid button { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-align: left; }
+.lockbox .xmgrid button.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.xmprev { height: 92px; position: relative; overflow: hidden; }
+.xmprev svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
+.xmname { padding: 8px 12px 10px; font-size: 1rem; }
+.xmname small { display: block; font-weight: 500; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+@media (max-width: 700px) { .xmgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tw, .grow, .train, .puff, .sway, .glowpulse { animation: none; } }
 </style>
 </head>
 <body>
@@ -768,6 +825,16 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
 </div>
 
 <canvas id="snow" aria-hidden="true" hidden></canvas>
+<div class="skband" id="skBand" aria-hidden="true" hidden></div>
+
+<div class="lock" id="xmDlg" hidden>
+  <div class="lockbox xmbox" role="dialog" aria-modal="true" aria-labelledby="xmTitle">
+    <h1 id="xmTitle">Vianočný vzhľad</h1>
+    <p>Vyber si skin. Zmení farby kalendára, šetrič aj to, čo padá z neba.</p>
+    <div class="xmgrid" id="xmGrid"></div>
+    <button type="button" class="sec" id="xmClose">Zavrieť</button>
+  </div>
+</div>
 
 <div class="sleep" id="sleep" hidden><span id="sleepHint">Ťukni pre zobudenie</span></div>
 
@@ -775,6 +842,7 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
 
 <div class="show" id="show" hidden>
   <div class="ssbg" id="ssBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="ssdeco" id="ssDeco" aria-hidden="true" hidden></div>
   <div class="ssmain">
     <div class="glass clockcard"><div class="bigclock tnum" id="ssClock"></div><div class="ssdate" id="ssDate"></div><div class="ssxm" id="ssXm" hidden></div></div>
     <div class="ssrow">
@@ -2247,7 +2315,7 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
   let sTimer = null, idleTimer = null;
   buildSlides(); loadPhotos();
   function next() { if (!slides.length) return; slides.forEach(s => s.classList.remove('on')); void slides[si].offsetWidth; slides[si].classList.add('on'); si = (si + 1) % slides.length; }
-  function startShow() { if (!$('lock').hidden || !$('tdDlg').hidden || !$('phDlg').hidden || !$('evDlg').hidden || !$('wxDlg').hidden || !$('padDlg').hidden || !$('nmDlg').hidden || !$('slDlg').hidden || !$('sleep').hidden || !$('spDlg').hidden) return; show.hidden = false; renderSsDay(); spPoll(); next(); sTimer = setInterval(next, 8000); }
+  function startShow() { if (!$('lock').hidden || !$('tdDlg').hidden || !$('phDlg').hidden || !$('evDlg').hidden || !$('wxDlg').hidden || !$('padDlg').hidden || !$('nmDlg').hidden || !$('slDlg').hidden || !$('xmDlg').hidden || !$('sleep').hidden || !$('spDlg').hidden) return; show.hidden = false; renderSsDay(); spPoll(); next(); sTimer = setInterval(next, 8000); }
   function stopShow() { show.hidden = true; clearInterval(sTimer); armIdle(); markTasksSeen(); }
   // Dark root background and status bar colour while the screensaver is visible
   new MutationObserver(() => {
@@ -2554,15 +2622,89 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   load();
   armIdle();
-  // ---------- Christmas mode: snowfall over the app, festive screensaver ----------
+  // ---------- Christmas mode: snowfall, film-inspired skins for the main screen and the screensaver ----------
   (function () {
     const cv = $('snow'), ctx = cv.getContext('2d');
     const season = d => d.getMonth() === 11 ? String(d.getFullYear()) : d.getMonth() === 0 ? String(d.getFullYear() - 1) : 'mimo-' + d.getFullYear();
     const autoOn = d => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6);
-    function isOn() {
+    // Own drawings that only hint at each film (no stills, logos or characters)
+    const lights = ['#ff4b4b', '#ffd23f', '#3fd26b', '#4fa8ff', '#ff8a3d'];
+    function bulbs(pts, r, n0) {
+      let s = '', k = n0 || 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(len / (r * 5)));
+        for (let j = 0; j < n; j++) { const t = (j + .5) / n, c = lights[k % lights.length];
+          s += '<circle class="tw" style="animation-delay:-' + ((k * 0.37) % 2.4).toFixed(2) + 's" cx="' + (x1 + (x2 - x1) * t).toFixed(1) + '" cy="' + (y1 + (y2 - y1) * t + r).toFixed(1) + '" r="' + r + '" fill="' + c + '" filter="url(#glw)"/>'; k++; }
+      }
+      return s;
+    }
+    const glow = '<defs><filter id="glw" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    const spruce = (x, y, h, c) => { const w = h * .42; return '<path fill="' + c + '" d="M' + x + ' ' + (y - h) + 'l' + (w * .55) + ' ' + (h * .38) + 'h-' + (w * .2) + 'l' + (w * .5) + ' ' + (h * .34) + 'h-' + (w * .22) + 'l' + (w * .62) + ' ' + (h * .28) + 'h-' + (w * 2.9) + 'l' + (w * .62) + '-' + (h * .28) + 'h-' + (w * .22) + 'l' + (w * .5) + '-' + (h * .34) + 'h-' + (w * .2) + 'z"/>'; };
+    function crystal(cx, cy, r, op) {
+      let s = '<g stroke="#e8f8ff" stroke-linecap="round" fill="none" opacity="' + op + '" transform="translate(' + cx + ' ' + cy + ')">';
+      for (let a = 0; a < 6; a++) s += '<g transform="rotate(' + a * 60 + ')"><path stroke-width="' + (r / 22).toFixed(1) + '" d="M0 0V-' + r + 'M0 -' + (r * .45) + 'l-' + (r * .2) + ' -' + (r * .2) + 'M0 -' + (r * .45) + 'l' + (r * .2) + ' -' + (r * .2) + 'M0 -' + (r * .72) + 'l-' + (r * .14) + ' -' + (r * .14) + 'M0 -' + (r * .72) + 'l' + (r * .14) + ' -' + (r * .14) + '"/></g>';
+      return s + '</g>';
+    }
+    const cane = (x, y, s, rot) => { const d = 'M' + x + ' ' + (y + 110 * s) + 'V' + (y + 22 * s) + 'a' + (20 * s) + ' ' + (20 * s) + ' 0 0 0 -' + (40 * s) + ' 0';
+      return '<g transform="rotate(' + rot + ' ' + x + ' ' + (y + 60 * s) + ')"><path d="' + d + '" stroke="#fff" stroke-width="' + (13 * s) + '" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="#e0262b" stroke-width="' + (13 * s) + '" stroke-dasharray="' + (9 * s) + ' ' + (9 * s) + '" fill="none"/></g>'; };
+    const SK = {
+      snow: { name: 'Zasnežené', sub: 'Pokojné sneženie', kind: 'dot',
+        deco: () => '', band: () => '' },
+      homealone: { name: 'Sám doma', sub: 'Svetielka na dome, kockovaný vzor', kind: 'dot',
+        deco: () => glow + '<g transform="translate(40 0)">' +
+          '<rect x="232" y="18" width="18" height="40" fill="#2a1512"/>' +
+          '<path d="M30 220V112L135 34l105 78v108z" fill="#2a1512"/><path d="M240 220V140l62-46 62 46v80z" fill="#22100e"/>' +
+          [[62, 128], [110, 128], [160, 128], [62, 172], [178, 172], [272, 158], [322, 158]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="30" height="30" rx="2" fill="#ffcf6b" class="glowpulse" style="animation-delay:-' + (x % 5) + 's"/><path d="M' + (x + 15) + ' ' + y + 'v30M' + x + ' ' + (y + 15) + 'h30" stroke="#2a1512" stroke-width="3"/>').join('') +
+          '<rect x="110" y="170" width="34" height="50" rx="3" fill="#7a1b14"/><circle cx="127" cy="186" r="11" fill="none" stroke="#2f8f3e" stroke-width="5"/><circle cx="127" cy="196" r="3" fill="#e0262b"/>' +
+          '<path d="M0 220H420" stroke="#e9eef5" stroke-width="6"/>' +
+          bulbs([[30, 112], [135, 34], [240, 112]], 3.6) + bulbs([[240, 140], [302, 94], [364, 140]], 3.2, 3) + '</g>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26">' + glow + '<path d="M0 6 ' + Array.from({ length: Math.ceil(W / 60) }, (_, i) => 'Q' + (i * 60 + 30) + ' 16 ' + (i * 60 + 60) + ' 6').join(' ') + '" stroke="#3a2a22" stroke-width="2" fill="none"/>' +
+          Array.from({ length: Math.ceil(W / 30) }, (_, i) => '<circle class="tw" style="animation-delay:-' + ((i * .37) % 2.4).toFixed(2) + 's" cx="' + (i * 30 + 15) + '" cy="' + (i % 2 ? 6 : 13) + '" r="4.2" fill="' + lights[i % 5] + '" filter="url(#glw)"/>').join('') + '</svg>' },
+      grinch: { name: 'Grinch', sub: 'Zelená a srdce, čo rastie', kind: 'dot',
+        deco: () => '<path d="M0 220L90 120l50 40 90-130 70 90 60-40 80 140z" fill="#0d2410"/><path d="M230 30l-22 32 14-4 8 14 10-16 12 6z" fill="#e8f5e0" opacity=".9"/>' +
+          '<path d="M0 220Q120 170 260 196T440 180V220z" fill="#e8f5e0" opacity=".9"/>' +
+          '<g transform="translate(330 70)"><path class="grow" d="M0 -6C-8 -18 -26 -8 -14 8L0 22L14 8C26 -8 8 -18 0 -6Z" fill="#e5304a" stroke="#ffd6dc" stroke-width="1.5"/></g>' +
+          '<path d="M40 210c20-30 60-30 70-6s-30 30-30 8 40-30 60-14" stroke="#9ee04f" stroke-width="3" fill="none" opacity=".7"/>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26"><path d="M0 0H' + W + 'V8 ' + Array.from({ length: Math.ceil(W / 16) }, (_, i) => 'L' + (W - i * 16 - 8) + ' ' + (i % 3 ? 16 : 22) + 'L' + (W - i * 16 - 16) + ' 8').join(' ') + 'Z" fill="#4f9a1c"/><path d="M0 2H' + W + '" stroke="#b81d3a" stroke-width="4"/></svg>' },
+      elf: { name: 'Elf', sub: 'Žltá, zelená a cukrové paličky', kind: 'dot',
+        deco: () => cane(120, 60, 1.25, -14) + cane(190, 70, 1.05, 12) +
+          '<path d="M300 210l40-140 40 140z" fill="#2f8f3e"/><path d="M296 206h88v14h-88z" fill="#fff"/><circle cx="340" cy="66" r="10" fill="#ffd23f"/>' +
+          '<g transform="translate(60 50)"><path class="grow" style="animation-duration:6s" d="M0-16l4.7 10.5 11.3 1.1-8.5 7.6 2.5 11.2L0 8.6l-9.9 5.8 2.5-11.2-8.5-7.6 11.3-1.1z" fill="#ffd23f"/></g>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26" preserveAspectRatio="none"><defs><pattern id="cst" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="22" fill="#e0262b"/><rect x="11" width="11" height="22" fill="#fff"/></pattern></defs><rect width="' + W + '" height="9" fill="url(#cst)"/><rect y="9" width="' + W + '" height="4" fill="#2f8f3e"/></svg>' },
+      polar: { name: 'Polárny expres', sub: 'Nočný vlak a zlatá', kind: 'dot',
+        deco: () => '<circle cx="380" cy="40" r="22" fill="#f3ecd9" opacity=".9"/><circle cx="371" cy="34" r="22" fill="#0b1636" opacity=".0"/><path d="M0 205Q60 150 130 180T260 160T440 185V205z" fill="#0c1430"/><path d="M0 205H1400" stroke="#8a93a8" stroke-width="3"/>' + Array.from({ length: 40 }, (_, i) => '<rect x="' + (i * 36) + '" y="206" width="20" height="5" fill="#3a3f52"/>').join('') +
+          '<g class="train">' +
+          '<g transform="translate(0 0)"><rect x="0" y="140" width="120" height="56" rx="6" fill="#141a2e"/>' + [12, 44, 76].map(x => '<rect x="' + x + '" y="152" width="22" height="20" rx="3" fill="#ffd27a" class="glowpulse"/>').join('') + '</g>' +
+          '<g transform="translate(128 0)"><rect x="0" y="140" width="120" height="56" rx="6" fill="#141a2e"/>' + [12, 44, 76].map(x => '<rect x="' + x + '" y="152" width="22" height="20" rx="3" fill="#ffd27a" class="glowpulse" style="animation-delay:-2s"/>').join('') + '</g>' +
+          '<g transform="translate(256 0)"><rect x="0" y="120" width="50" height="76" rx="4" fill="#1b2238"/><rect x="10" y="132" width="26" height="22" rx="3" fill="#ffd27a"/><rect x="46" y="146" width="92" height="50" rx="22" fill="#1b2238"/><rect x="104" y="112" width="16" height="36" fill="#1b2238"/><path d="M98 112h28l-4-10h-20z" fill="#2a3352"/><circle cx="140" cy="170" r="7" fill="#fff6c8"/><path d="M146 166l120-26v66z" fill="url(#hl)" opacity=".5"/>' +
+          '<circle class="puff" cx="112" cy="98" r="10" fill="#cfd6e6"/><circle class="puff" style="animation-delay:-.9s" cx="112" cy="98" r="10" fill="#cfd6e6"/><circle class="puff" style="animation-delay:-1.8s" cx="112" cy="98" r="10" fill="#cfd6e6"/>' +
+          '<path d="M130 196l18 8h-30z" fill="#1b2238"/></g>' +
+          [16, 52, 88, 144, 180, 216, 272, 300, 330, 362].map(x => '<circle cx="' + (x + 8) + '" cy="198" r="8" fill="#0a0e1a" stroke="#c9a85a" stroke-width="2"/>').join('') + '</g>' +
+          '<defs><linearGradient id="hl"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient></defs>' +
+          '<g transform="translate(40 20)"><g class="sway"><path d="M0 0v10" stroke="#e3bf6a" stroke-width="2"/><path d="M-14 36c0-16 4-26 14-26s14 10 14 26z" fill="#d7dce6"/><circle cy="38" r="4" fill="#d7dce6"/></g></g>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26"><path d="M0 4H' + W + '" stroke="#e3bf6a" stroke-width="2"/><path d="M0 9H' + W + '" stroke="#e3bf6a" stroke-width="1" stroke-dasharray="2 6" opacity=".8"/></svg>' },
+      mrazik: { name: 'Mrázik', sub: 'Ľadová modrá a mráz', kind: 'flake',
+        deco: () => crystal(70, 120, 70, .55) + crystal(190, 170, 38, .4) + crystal(300, 110, 26, .35) + crystal(390, 180, 48, .3) +
+          '<path d="M0 220Q140 180 300 204T520 196V220z" fill="#e8f8ff" opacity=".85"/>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26"><path d="M0 0H' + W + 'V4 ' + Array.from({ length: Math.ceil(W / 14) }, (_, i) => { const x = W - i * 14, h = 6 + ((i * 7919) % 17); return 'L' + (x - 4) + ' ' + h + 'L' + (x - 8) + ' 4'; }).join(' ') + 'L0 4Z" fill="#d8f3ff" opacity=".9"/></svg>' },
+      perinbaba: { name: 'Perinbaba', sub: 'Páperie z periny namiesto snehu', kind: 'feather',
+        deco: () => '<g fill="#f4eef8" opacity=".85"><circle cx="70" cy="80" r="40"/><circle cx="120" cy="62" r="50"/><circle cx="180" cy="84" r="38"/><rect x="40" y="80" width="170" height="40" rx="20"/></g>' +
+          '<g transform="translate(230 60) rotate(-8)"><g class="sway"><rect x="-58" y="0" width="116" height="74" rx="10" fill="#f6e7c8"/><path d="M-58 24h116M-58 50h116M-20 0v74M20 0v74" stroke="#c9a7c9" stroke-width="2" stroke-dasharray="5 4"/><rect x="-58" y="0" width="116" height="74" rx="10" fill="none" stroke="#d8c0a0" stroke-width="2"/></g></g>' +
+          '<path d="M0 220Q160 190 320 206T560 200V220z" fill="#fbf7f0" opacity=".9"/>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26"><path d="M0 0H' + W + 'V6 ' + Array.from({ length: Math.ceil(W / 24) }, (_, i) => 'A12 12 0 0 1 ' + (W - (i + 1) * 24) + ' 6').join(' ') + 'Z" fill="#f6e7c8" opacity=".85"/>' + Array.from({ length: Math.ceil(W / 24) }, (_, i) => '<circle cx="' + (i * 24 + 12) + '" cy="9" r="2" fill="#c9a7c9"/>').join('') + '</svg>' },
+      oriesky: { name: 'Tri oriešky', sub: 'Zasnežený les a tri oriešky', kind: 'dot',
+        deco: () => spruce(40, 220, 150, '#1d3a2a') + spruce(110, 220, 190, '#16301f') + spruce(190, 220, 130, '#1d3a2a') + spruce(380, 220, 170, '#16301f') +
+          '<path d="M0 220Q130 196 280 210T520 204V220z" fill="#f3f6f2" opacity=".9"/>' +
+          '<g transform="translate(240 40) scale(1.7)"><path d="M-40 0Q20 -10 90 10" stroke="#5b3a22" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          [[0, 10], [26, 14], [52, 14]].map(([x, y], i) => '<g transform="translate(' + x + ' ' + y + ')"><g class="sway" style="animation-delay:-' + i * 2 + 's"><path d="M0 0v10" stroke="#5b3a22" stroke-width="2"/><ellipse cy="24" rx="11" ry="13" fill="#b9773e"/><ellipse cy="15" rx="12" ry="6" fill="#6b8a3a"/><ellipse cx="-4" cy="26" rx="3" ry="5" fill="#d9a066" opacity=".6"/></g></g>').join('') + '</g>',
+        band: W => '<svg viewBox="0 0 ' + W + ' 26">' + Array.from({ length: Math.ceil(W / 26) }, (_, i) => spruce(i * 26 + 13, 22, 20, i % 2 ? '#2f5a46' : '#23483a')).join('') + '<path d="M0 22H' + W + '" stroke="#f3f6f2" stroke-width="3"/></svg>' }
+    };
+    const ORDER = ['snow', 'homealone', 'grinch', 'elf', 'polar', 'mrazik', 'perinbaba', 'oriesky'];
+    function cfg() {
       const n = new Date();
-      try { const c = JSON.parse(store.get('kal-xmas') || 'null'); if (c && c.season === season(n)) return !!c.on; } catch (e) {}
-      return autoOn(n);
+      let c = null; try { c = JSON.parse(store.get('kal-xmas') || 'null'); } catch (e) {}
+      const skin = c && SK[c.skin] ? c.skin : 'snow';
+      return { on: c && c.season === season(n) ? !!c.on : autoOn(n), skin };
     }
     function greeting(n) {
       const m = n.getMonth(), d = n.getDate();
@@ -2574,62 +2716,94 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
       if (m === 11 && d < 23) { const k = 24 - d; return 'Do Štedrého dňa ' + (k < 5 ? 'ešte ' + k + ' dni' : 'ešte ' + k + ' dní'); }
       return '';
     }
-    // One soft flake sprite, drawn once and scaled
-    const sp = document.createElement('canvas'); sp.width = sp.height = 64;
-    const sx = sp.getContext('2d'), g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
-    // Darker sprite for the light main screen, so the flakes stay visible on white
-    const sp2 = document.createElement('canvas'); sp2.width = sp2.height = 64;
-    const sx2 = sp2.getContext('2d'), g2 = sx2.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g2.addColorStop(0, 'rgba(120,155,195,.95)'); g2.addColorStop(.4, 'rgba(140,170,205,.7)'); g2.addColorStop(1, 'rgba(160,190,220,0)');
-    sx2.fillStyle = g2; sx2.fillRect(0, 0, 64, 64);
-
-    let W = 0, H = 0, flakes = [], raf = 0, last = 0, on = false;
+    // Particle sprites, drawn once and scaled
+    function sprite(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; fn(c.getContext('2d')); return c; }
+    const dot = col => sprite(x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, col(1)); g.addColorStop(.35, col(.85)); g.addColorStop(1, col(0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+    const SP = {
+      dot: dot(a => 'rgba(255,255,255,' + a + ')'),
+      dotL: dot(a => 'rgba(120,155,195,' + (a * .95) + ')'),
+      flake: sprite(x => { x.translate(32, 32); x.strokeStyle = 'rgba(235,248,255,.95)'; x.lineCap = 'round'; x.lineWidth = 3.2;
+        for (let a = 0; a < 6; a++) { x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -28); x.moveTo(0, -15); x.lineTo(-8, -23); x.moveTo(0, -15); x.lineTo(8, -23); x.stroke(); x.rotate(Math.PI / 3); } }),
+      feather: sprite(x => { x.translate(32, 32); x.fillStyle = 'rgba(255,252,245,.95)'; x.beginPath(); x.moveTo(0, -28); x.bezierCurveTo(14, -16, 12, 12, 0, 26); x.bezierCurveTo(-12, 12, -14, -16, 0, -28); x.fill();
+        x.strokeStyle = 'rgba(200,185,170,.9)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(0, -24); x.quadraticCurveTo(2, 4, 0, 30); x.stroke(); })
+    };
+    let W = 0, H = 0, flakes = [], raf = 0, last = 0, state = { on: false, skin: 'snow' };
     function size() {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function flake(top) {
       const z = Math.random() ** 1.6;                 // most far away and small, a few close and big
-      return { x: Math.random() * W, y: top ? -20 : Math.random() * H, z, r: 1.2 + z * 5.5, v: 14 + z * 46, a: .35 + z * .5, ph: Math.random() * 6.3, sw: 8 + z * 22 };
+      return { x: Math.random() * W, y: top ? -20 : Math.random() * H, z, r: 1.2 + z * 5.5, v: 14 + z * 46, a: .35 + z * .5, ph: Math.random() * 6.3, sw: 8 + z * 22, rot: Math.random() * 6.3, spin: (Math.random() - .5) * 1.4 };
     }
     function frame(t) {
       raf = requestAnimationFrame(frame);
       if (t - last < 33) return;                      // ~30 fps is plenty for snow
       const dt = Math.min((t - last) / 1000, .1); last = t;
-      const saver = !$('show').hidden, light = !saver && getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 450;
-      const want = Math.round(W * H / (saver ? 8000 : 26000));
+      const saver = !$('show').hidden, kind = SK[state.skin].kind;
+      const light = !saver && kind === 'dot' && getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 450;
+      const want = Math.round(W * H / (saver ? (kind === 'dot' ? 8000 : 14000) : 26000));
       while (flakes.length < want) flakes.push(flake(false));
       if (flakes.length > want) flakes.length = want;
       ctx.clearRect(0, 0, W, H);
-      const img = light ? sp2 : sp, k = saver ? 1 : .7;
+      const img = kind === 'dot' ? (light ? SP.dotL : SP.dot) : SP[kind], k = saver ? 1 : .7;
+      const slow = kind === 'feather' ? .55 : 1, big = kind === 'dot' ? 1 : kind === 'flake' ? 1.9 : 2.6;
       for (const f of flakes) {
-        f.y += f.v * dt; f.ph += dt * (.6 + f.z * .5);
-        const x = f.x + Math.sin(f.ph) * f.sw;
-        if (f.y > H + 20) Object.assign(f, flake(true));
-        const d = f.r * 2 * k * (light ? .8 : 1);
+        f.y += f.v * dt * slow; f.ph += dt * (.6 + f.z * .5); f.rot += f.spin * dt;
+        const x = f.x + Math.sin(f.ph) * f.sw * (kind === 'feather' ? 2 : 1);
+        if (f.y > H + 30) Object.assign(f, flake(true));
+        const d = f.r * 2 * k * big * (light ? .8 : 1);
         ctx.globalAlpha = f.a * (saver ? 1 : .6);
-        ctx.drawImage(img, x - d, f.y - d, d * 2, d * 2);
+        if (kind === 'dot') ctx.drawImage(img, x - d, f.y - d, d * 2, d * 2);
+        else { ctx.save(); ctx.translate(x, f.y); ctx.rotate(kind === 'feather' ? Math.sin(f.ph) * .9 + f.rot * .2 : f.rot); ctx.drawImage(img, -d, -d, d * 2, d * 2); ctx.restore(); }
       }
       ctx.globalAlpha = 1;
     }
+    let drawn = '';
+    function draw() {
+      const sk = state.on ? state.skin : '', key = sk + '|' + innerWidth;
+      if (key === drawn) return; drawn = key;
+      const s = SK[sk], band = s && s.band(innerWidth), deco = s && s.deco();
+      $('skBand').innerHTML = band || ''; $('skBand').hidden = !band;
+      $('ssDeco').innerHTML = deco ? '<svg viewBox="0 0 440 220" preserveAspectRatio="xMidYMax meet">' + deco + '</svg>' : ''; $('ssDeco').hidden = !deco; $('show').classList.toggle('hasdeco', !!deco);
+      
+    }
     function apply() {
-      on = isOn();
-      document.body.classList.toggle('xmas', on);
-      $('xmBtn').classList.toggle('xon', on);
-      $('xmBtn').setAttribute('aria-pressed', on);
-      const gr = on ? greeting(new Date()) : '';
+      state = cfg();
+      const root = document.documentElement;
+      if (state.on) root.dataset.skin = state.skin; else delete root.dataset.skin;
+      document.body.classList.toggle('xmas', state.on);
+      $('xmBtn').classList.toggle('xon', state.on);
+      $('xmBtn').setAttribute('aria-pressed', state.on);
+      const gr = state.on ? greeting(new Date()) : '';
       $('ssXm').textContent = gr; $('ssXm').hidden = !gr;
-      const run = on && !document.hidden && $('sleep').hidden;
+      draw();
+      const run = state.on && !document.hidden && $('sleep').hidden;
       cv.hidden = !run;
       if (run && !raf) { size(); last = performance.now(); raf = requestAnimationFrame(frame); }
       if (!run && raf) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
     }
-    $('xmBtn').addEventListener('click', () => {
-      store.set('kal-xmas', JSON.stringify({ season: season(new Date()), on: !on })); apply();
+    function save(on, skin) { store.set('kal-xmas', JSON.stringify({ season: season(new Date()), on, skin })); apply(); }
+    function openPicker() {
+      const cur = cfg();
+      $('xmGrid').innerHTML = ORDER.map(id => {
+        const s = SK[id], prev = s.deco();
+        return '<button type="button" data-skin="' + id + '" class="' + (cur.on && cur.skin === id ? 'on' : '') + '">' +
+          '<div class="xmprev" data-skin="' + id + '" style="background:var(--sg)">' + (prev ? '<svg viewBox="0 0 440 220" preserveAspectRatio="xMidYMax ' + 'meet' + '">' + prev + '</svg>' : '') + '</div>' +
+          '<div class="xmname">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></div></button>';
+      }).join('') +
+        '<button type="button" data-skin="" class="' + (cur.on ? '' : 'on') + '"><div class="xmprev" style="background:linear-gradient(140deg,#16202c,#23324a 55%,#2c2440)"></div><div class="xmname">Vypnuté<small>Bežný vzhľad bez snehu</small></div></button>';
+      // previews use each skin's own colours
+      $('xmGrid').querySelectorAll('.xmprev[data-skin]').forEach(p => p.classList.add('skprev-' + p.dataset.skin));
+      $('xmDlg').hidden = false;
+    }
+    $('xmGrid').addEventListener('click', e => {
+      const b = e.target.closest('button[data-skin]'); if (!b) return;
+      const id = b.dataset.skin; save(!!id, id || cfg().skin); $('xmDlg').hidden = true;
     });
-    addEventListener('resize', () => { if (raf) size(); });
+    $('xmClose').addEventListener('click', () => { $('xmDlg').hidden = true; });
+    $('xmBtn').addEventListener('click', openPicker);
+    addEventListener('resize', () => { if (raf) size(); draw(); });
     document.addEventListener('visibilitychange', apply);
     new MutationObserver(apply).observe($('sleep'), { attributes: true, attributeFilter: ['hidden'] });
     setInterval(apply, 60000);                        // greeting changes at midnight, season ends 7 Jan
