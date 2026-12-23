@@ -210,7 +210,8 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 0.8rem; text-tran
 .foot { padding-top: 10px; }
 .foot .note { flex-basis: 100%; font-size: .75rem; }
 #status.warn { color: #e5533d; font-weight: 600; }
-.ibtns { display: flex; gap: 8px; flex: none; }
+.ibtns { display: flex; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.ibtns > button.ss.ib { flex: 1 1 0; min-width: 40px; max-width: 52px; }
 button.ss.ib { width: 52px; height: 44px; padding: 0; display: grid; place-items: center; position: relative; }
 button.ss.ib svg { width: 26px; height: 26px; }
 #tdBtn .tdok { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--panel); font-size: .7rem; line-height: 18px; text-align: center; display: none; }
@@ -560,6 +561,16 @@ html.ssmode, html.ssmode body { background: #16202c; }
   .todo { overflow: visible; }
   .next { margin-left: 0; }
 }
+
+/* Christmas mode: gentle snowfall + festive screensaver colours (kal-xmas, on by itself 1 Dec – 6 Jan) */
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 52; pointer-events: none; }
+button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
+.xmas .ssbg { background: linear-gradient(140deg, #0c1a26, #12302b 55%, #2a1420); }
+.xmas .ssbg i:nth-child(1) { background: radial-gradient(circle at 35% 35%, #1f6a52, transparent 70%); }
+.xmas .ssbg i:nth-child(2) { background: radial-gradient(circle at 50% 50%, #9a2a37, transparent 70%); }
+.xmas .ssbg i:nth-child(3) { background: radial-gradient(circle, rgba(214,170,84,.75), transparent 70%); }
+.xmas .ssbg i:nth-child(4) { background: linear-gradient(135deg, rgba(240,210,140,.55), transparent 75%); }
+.ssxm { font-family: var(--display); font-size: clamp(1rem, 3vh, 1.5rem); font-weight: 600; letter-spacing: .06em; color: #f1d48c; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -618,6 +629,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
     <div class="foot">
       <button class="ss" id="clearDone" type="button" hidden>Vymazať hotové</button>
       <div class="ibtns">
+        <button class="ss ib" id="xmBtn" type="button" aria-label="Vianočný mód" title="Vianočný mód"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg></button>
         <button class="ss ib" id="slBtn" type="button" aria-label="Spánok" title="Spánok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
         <button class="ss ib" id="spBtn" type="button" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.2c3.8-1.1 7.8-.8 11.2 1M7 12.4c3.1-.9 6.4-.6 9.2.9M7.6 15.4c2.4-.6 4.9-.4 7 .7" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg></button>
         <button class="ss ib" id="tdBtn" type="button" aria-label="Todoist" title="Todoist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e44332"/><path d="M5.5 8.2l4.2 2.3 8.8-4.8M5.5 12.2l4.2 2.3 8.8-4.8M5.5 16.2l4.2 2.3 8.8-4.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tdok" aria-hidden="true">✓</span></button>
@@ -711,6 +723,8 @@ html.ssmode, html.ssmode body { background: #16202c; }
   </form>
 </div>
 
+<canvas id="snow" aria-hidden="true" hidden></canvas>
+
 <div class="sleep" id="sleep" hidden><span id="sleepHint">Ťukni pre zobudenie</span></div>
 
 <div class="undo" id="undo" hidden role="status"><span id="undoText"></span><button type="button" id="undoBtn">Späť</button></div>
@@ -718,7 +732,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
 <div class="show" id="show" hidden>
   <div class="ssbg" id="ssBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="ssmain">
-    <div class="glass clockcard"><div class="bigclock tnum" id="ssClock"></div><div class="ssdate" id="ssDate"></div></div>
+    <div class="glass clockcard"><div class="bigclock tnum" id="ssClock"></div><div class="ssdate" id="ssDate"></div><div class="ssxm" id="ssXm" hidden></div></div>
     <div class="ssrow">
       <div class="glass sswx" id="ssWx" hidden></div>
       <div class="ssstack" id="ssStack"><div class="glass ssnow" id="ssNext"></div></div>
@@ -2399,6 +2413,87 @@ html.ssmode, html.ssmode body { background: #16202c; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   load();
   armIdle();
+  // ---------- Christmas mode: snowfall over the app, festive screensaver ----------
+  (function () {
+    const cv = $('snow'), ctx = cv.getContext('2d');
+    const season = d => d.getMonth() === 11 ? String(d.getFullYear()) : d.getMonth() === 0 ? String(d.getFullYear() - 1) : 'mimo-' + d.getFullYear();
+    const autoOn = d => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6);
+    function isOn() {
+      const n = new Date();
+      try { const c = JSON.parse(store.get('kal-xmas') || 'null'); if (c && c.season === season(n)) return !!c.on; } catch (e) {}
+      return autoOn(n);
+    }
+    function greeting(n) {
+      const m = n.getMonth(), d = n.getDate();
+      if (m === 11 && d === 24) return 'Štedrý deň · Veselé Vianoce';
+      if (m === 11 && d === 23) return 'Zajtra je Štedrý deň';
+      if (m === 11 && (d === 25 || d === 26)) return 'Veselé Vianoce';
+      if (m === 11 && d === 31) return 'Silvester';
+      if (m === 0 && d === 1) return 'Šťastný nový rok';
+      if (m === 11 && d < 23) { const k = 24 - d; return 'Do Štedrého dňa ' + (k < 5 ? 'ešte ' + k + ' dni' : 'ešte ' + k + ' dní'); }
+      return '';
+    }
+    // One soft flake sprite, drawn once and scaled
+    const sp = document.createElement('canvas'); sp.width = sp.height = 64;
+    const sx = sp.getContext('2d'), g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+    // Darker sprite for the light main screen, so the flakes stay visible on white
+    const sp2 = document.createElement('canvas'); sp2.width = sp2.height = 64;
+    const sx2 = sp2.getContext('2d'), g2 = sx2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g2.addColorStop(0, 'rgba(120,155,195,.95)'); g2.addColorStop(.4, 'rgba(140,170,205,.7)'); g2.addColorStop(1, 'rgba(160,190,220,0)');
+    sx2.fillStyle = g2; sx2.fillRect(0, 0, 64, 64);
+
+    let W = 0, H = 0, flakes = [], raf = 0, last = 0, on = false;
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function flake(top) {
+      const z = Math.random() ** 1.6;                 // most far away and small, a few close and big
+      return { x: Math.random() * W, y: top ? -20 : Math.random() * H, z, r: 1.2 + z * 5.5, v: 14 + z * 46, a: .35 + z * .5, ph: Math.random() * 6.3, sw: 8 + z * 22 };
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (t - last < 33) return;                      // ~30 fps is plenty for snow
+      const dt = Math.min((t - last) / 1000, .1); last = t;
+      const saver = !$('show').hidden, light = !saver && getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 450;
+      const want = Math.round(W * H / (saver ? 8000 : 26000));
+      while (flakes.length < want) flakes.push(flake(false));
+      if (flakes.length > want) flakes.length = want;
+      ctx.clearRect(0, 0, W, H);
+      const img = light ? sp2 : sp, k = saver ? 1 : .7;
+      for (const f of flakes) {
+        f.y += f.v * dt; f.ph += dt * (.6 + f.z * .5);
+        const x = f.x + Math.sin(f.ph) * f.sw;
+        if (f.y > H + 20) Object.assign(f, flake(true));
+        const d = f.r * 2 * k * (light ? .8 : 1);
+        ctx.globalAlpha = f.a * (saver ? 1 : .6);
+        ctx.drawImage(img, x - d, f.y - d, d * 2, d * 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function apply() {
+      on = isOn();
+      document.body.classList.toggle('xmas', on);
+      $('xmBtn').classList.toggle('xon', on);
+      $('xmBtn').setAttribute('aria-pressed', on);
+      const gr = on ? greeting(new Date()) : '';
+      $('ssXm').textContent = gr; $('ssXm').hidden = !gr;
+      const run = on && !document.hidden && $('sleep').hidden;
+      cv.hidden = !run;
+      if (run && !raf) { size(); last = performance.now(); raf = requestAnimationFrame(frame); }
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
+    }
+    $('xmBtn').addEventListener('click', () => {
+      store.set('kal-xmas', JSON.stringify({ season: season(new Date()), on: !on })); apply();
+    });
+    addEventListener('resize', () => { if (raf) size(); });
+    document.addEventListener('visibilitychange', apply);
+    new MutationObserver(apply).observe($('sleep'), { attributes: true, attributeFilter: ['hidden'] });
+    setInterval(apply, 60000);                        // greeting changes at midnight, season ends 7 Jan
+    apply();
+  })();
 })();
 </script>
 <script>
