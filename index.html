@@ -435,7 +435,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
 .spctl button.on { color: #1ed760; border-color: #1ed760; }
 .spctl .vol { font-size: .72rem; opacity: .75; min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
 .spqh { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .65; padding-top: 2px; border-top: 1px solid rgba(255,255,255,.15); }
-.spq { list-style: none; margin: 0; padding: 0; min-height: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); display: flex; flex-direction: column; gap: 1px; }
+.spq { list-style: none; margin: 0; padding: 0 0 22px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); display: flex; flex-direction: column; gap: 1px; }
 .spq li { display: flex; align-items: center; gap: 9px; padding: 4px 6px; border-radius: 8px; min-width: 0; }
 .spq li.go { cursor: pointer; }
 .spq li.go:active { background: rgba(255,255,255,.14); }
@@ -444,6 +444,14 @@ html.ssmode, html.ssmode body { background: #16202c; }
 .spq .qt { font-size: .86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spq .qa { font-size: .72rem; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spq img[src=""] { visibility: hidden; }
+.spq::-webkit-scrollbar { display: none; }
+.spq li { flex: none; }
+.spq .nx { flex: none; width: 34px; height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.06); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.spq .nx svg { width: 16px; height: 16px; }
+.spq .nx.ok { color: #1ed760; border-color: #1ed760; }
+.spqh small { font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .85; margin-left: 6px; }
+.spbtns .ico { width: 18px; height: 18px; display: block; }
+.spbtns button.main .ico { width: 22px; height: 22px; }
 .spq .empty { font-size: .82rem; opacity: .7; padding: 2px 0; }
 /* Right: frosted frame with today's programme, one column per calendar, tasks underneath */
 .ssframe { position: absolute; top: calc(44px + env(safe-area-inset-top, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); right: max(24px, env(safe-area-inset-right, 0px));
@@ -777,9 +785,9 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
       <img id="spArt" alt="">
       <div class="spinfo"><div class="spt" id="spTitle"></div><div class="spa" id="spArtist"></div></div>
       <div class="spbtns">
-        <button type="button" id="spPrev" aria-label="Predchádzajúca skladba">⏮</button>
-        <button type="button" id="spPlay" class="main" aria-label="Prehrať alebo pozastaviť">▶</button>
-        <button type="button" id="spNext" aria-label="Ďalšia skladba">⏭</button>
+        <button type="button" id="spPrev" aria-label="Predchádzajúca skladba"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button>
+        <button type="button" id="spPlay" class="main" aria-label="Prehrať alebo pozastaviť"></button>
+        <button type="button" id="spNext" aria-label="Ďalšia skladba"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></svg></button>
         <button type="button" id="spPin" class="pin" aria-label="Zväčšiť a pripnúť vpravo" title="Zväčšiť"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
       </div>
       <div class="sphint">ťukni znova pre zväčšenie</div>
@@ -798,12 +806,12 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
       <div class="spbar"><span id="spPos">0:00</span><span class="tr"><i id="spProg"></i></span><span id="spDur">0:00</span></div>
       <div class="spbtns spctl">
         <button type="button" class="sm" id="spShuf" aria-label="Náhodné poradie" title="Náhodne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg></button>
-        <button type="button" id="spPPrev" aria-label="Predchádzajúca skladba">⏮</button>
-        <button type="button" id="spPPlay" class="main" aria-label="Prehrať alebo pozastaviť">▶</button>
-        <button type="button" id="spPNext" aria-label="Ďalšia skladba">⏭</button>
+        <button type="button" id="spPPrev" aria-label="Predchádzajúca skladba"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button>
+        <button type="button" id="spPPlay" class="main" aria-label="Prehrať alebo pozastaviť"></button>
+        <button type="button" id="spPNext" aria-label="Ďalšia skladba"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></svg></button>
         <button type="button" class="sm" id="spVolDn" aria-label="Tichšie">−</button><span class="vol" id="spVol"></span><button type="button" class="sm" id="spVolUp" aria-label="Hlasnejšie">+</button>
       </div>
-      <div class="spqh">Ďalej hrá</div>
+      <div class="spqh">Ďalej hrá<small>ťuk = hrať hneď · šípka = zaradiť ako ďalšiu</small></div>
       <ul class="spq" id="spQueue"></ul>
     </div>
   </div>
@@ -2314,6 +2322,8 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
   // Pinned: Spotify takes the place of the tasks in the right frame until minimised again (remembered on this device)
   let spPinned = store.get('kal-sp-pin') === '1';
   const spPinView = () => $('show').classList.toggle('sppin', spPinned && sp.accts.length > 0);
+  // Own line icons: the system font draws ⏸ as an orange emoji on Samsung
+  const spPlayIco = on => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (on ? '<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>' : '<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z" fill="currentColor"/>') + '</svg>';
   const mmss = ms => { const t = Math.max(0, Math.floor((ms || 0) / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const spImg = it => { const imgs = it ? (it.album && it.album.images) || it.images || [] : []; return imgs.length ? imgs[imgs.length - 1].url : ''; };
   const spBy = it => it ? (it.artists ? it.artists.map(a => a.name).join(', ') : it.show ? it.show.name : '') : '';
@@ -2334,16 +2344,19 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
     $('spPArtist').textContent = it ? spBy(it) : $('spArtist').textContent;
     const who = sp.accts.length > 1 && sp.cur && sp.cur.name ? sp.cur.name.split(' ')[0] : '';
     $('spPWho').textContent = [who, dev && dev.name].filter(Boolean).join(' · ');
-    $('spPPlay').textContent = st && st.is_playing ? '⏸' : '▶';
+    $('spPPlay').innerHTML = spPlayIco(st && st.is_playing);
     $('spShuf').classList.toggle('on', !!(st && st.shuffle_state));
     const vol = dev && dev.volume_percent != null ? dev.volume_percent : null;
     $('spVol').textContent = vol != null ? vol + ' %' : '';
     $('spVolDn').disabled = $('spVolUp').disabled = vol == null;
     spProgress();
-    const ctx = st && st.context && /^spotify:(playlist|album|artist|show):/.test(st.context.uri || '') ? st.context.uri : '';
-    const q = it && sp.queue && sp.queue.queue ? sp.queue.queue.filter(x => x && x.uri !== it.uri).slice(0, 12) : [];
-    $('spQueue').innerHTML = q.length ? q.map(x => '<li' + (ctx && !/^spotify:artist:/.test(ctx) ? ' class="go" data-uri="' + esc(x.uri) + '"' : '') + '><img alt="" src="' + esc(spImg(x)) + '"><div class="qi"><div class="qt">' + esc(x.name) + '</div><div class="qa">' + esc(spBy(x)) + '</div></div></li>').join('')
+    const q = it && sp.queue && sp.queue.queue ? sp.queue.queue.filter(x => x && x.uri !== it.uri).slice(0, 30) : [];
+    const NX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg>';
+    // Spotify sends about 20 upcoming songs; the list scrolls. It is rebuilt only when it changes, so scrolling is not interrupted.
+    const qh = q.length ? q.map(x => '<li class="go" data-uri="' + esc(x.uri) + '"><img alt="" src="' + esc(spImg(x)) + '"><div class="qi"><div class="qt">' + esc(x.name) + '</div><div class="qa">' + esc(spBy(x)) + '</div></div>' +
+        '<button type="button" class="nx' + (sp.nextUri === x.uri ? ' ok' : '') + '" aria-label="Zaradiť ako ďalšiu" title="Zaradiť ako ďalšiu">' + NX + '</button></li>').join('')
       : '<li class="empty">' + (it ? 'Poradie sa načítava…' : 'Spusti playlist v Spotify, tu uvidíš, čo hrá ďalej.') + '</li>';
+    if (qh !== sp.qHtml) { sp.qHtml = qh; $('spQueue').innerHTML = qh; }
   }
   function spRender() {
     const box = $('ssSpot');
@@ -2359,7 +2372,7 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
     $('spTitle').textContent = it ? it.name : sp.msg || (dev && sp.state.is_playing ? 'Hrá na ' + dev.name : 'Spotify teraz nič nehrá');
     $('spArtist').innerHTML = it ? esc(by) + '<span class="spdev">' + esc([who, dev && dev.name].filter(Boolean).map(x => ' · ' + x).join('')) + '</span>'
       : sp.msg ? '' : sp.devices && sp.devices.length ? 'Spotify vidí: ' + esc(sp.devices.join(', ')) : sp.devices ? 'Spotify nevidí žiadne aktívne zariadenie' : 'Spusti hudbu v Spotify na mobile alebo tablete';
-    $('spPlay').textContent = sp.state && sp.state.is_playing ? '⏸' : '▶';
+    $('spPlay').innerHTML = spPlayIco(sp.state && sp.state.is_playing);
     spRenderPanel();
   }
   async function spStateOf(a) {
@@ -2428,8 +2441,12 @@ button.ss.ib.xon { color: #2f86d8; border-color: #8fc0ec; }
   });
   $('spPanel').addEventListener('click', ev => {
     ev.stopPropagation();
-    const li = ev.target.closest('li.go');
-    if (li && sp.state && sp.state.context) spCmd('/play', 'PUT', { context_uri: sp.state.context.uri, offset: { uri: li.dataset.uri } });
+    const li = ev.target.closest('li.go'); if (!li) return;
+    const uri = li.dataset.uri, ctx = sp.state && sp.state.context && sp.state.context.uri;
+    // "Play next": add to Spotify's queue (the playlist itself stays as it is)
+    if (ev.target.closest('.nx')) { sp.nextUri = uri; spCmd('/queue?uri=' + encodeURIComponent(uri), 'POST'); return; }
+    if (ctx && /^spotify:(playlist|album):/.test(ctx)) spCmd('/play', 'PUT', { context_uri: ctx, offset: { uri } });
+    else spCmd('/play', 'PUT', { uris: [uri] });
   });
   $('spMin').addEventListener('click', () => spPin(false));
   $('spOpen').addEventListener('click', spOpenApp);
