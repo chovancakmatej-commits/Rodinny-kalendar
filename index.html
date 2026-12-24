@@ -373,15 +373,18 @@ html.ssmode, html.ssmode body { background: #16202c; }
   background: color-mix(in srgb, var(--c) 30%, rgba(30,40,56,.95)); border: 1px solid rgba(255,255,255,.2); border-top: 3px solid var(--c); opacity: calc(1 - .25 * var(--i)); cursor: pointer; }
 .ssback span { opacity: .75; font-weight: 400; }
 /* Card swiped aside: a small tab on the left edge brings it back (auto-restored the next day) */
-.ssstack.min { display: none; }
+.ssstack { transition: height .5s cubic-bezier(.4,0,.2,1), margin-top .5s cubic-bezier(.4,0,.2,1); }
+.ssstack.min { height: 0; margin-top: -22px !important; pointer-events: none; }
+.ssstack.min > * { opacity: 0 !important; transition: none; }
+.ssstack.noanim { transition: none; }
+.ssfly { position: absolute; z-index: 6; margin: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
 .ssmini { --c: #6f9ae0; position: absolute; left: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 10px; max-width: 220px; padding: 10px 16px 10px 14px;
   border: 1px solid rgba(255,255,255,.18); border-left: 0; border-radius: 0 16px 16px 0; background: rgba(20,28,40,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; font: inherit; text-align: left; cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: ssminiIn .3s ease; }
+  box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 .ssmini::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
 .ssmini b { display: block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--c); filter: brightness(1.25); }
 .ssmini span { display: block; font-size: .85rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
 .ssmini i { font-style: normal; font-size: 1.1rem; opacity: .7; }
-@keyframes ssminiIn { from { transform: translateX(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 .ssnow .cnt { font-weight: 400; opacity: .8; margin-left: 6px; letter-spacing: .04em; }
 .ssnow.none::before { display: none; }
 .ssnow .when { flex: none; text-align: center; padding-right: 20px; border-right: 1px solid rgba(255,255,255,.18); }
@@ -1400,7 +1403,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     const cur = runs[idx];
     const nx = cur || events.filter(e => !e.allDay && e.s > n && e.s - n < 7 * 86400000).sort((a, b) => a.s - b.s)[0];
     if (!nx) {
-      stack.classList.remove('min'); $('ssMini').hidden = true;
+      if (!ssAnim) { stack.classList.remove('min'); $('ssMini').hidden = true; }
       box.className = 'glass ssnow none'; box.style.removeProperty('--c');
       box.innerHTML = '<div><div class="lbl">V kalendári</div><div class="meta">Najbližší týždeň nič naplánované</div></div>';
       return;
@@ -1410,7 +1413,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     box.innerHTML = ssCard(nx, !!cur, n, idx, runs.length);
     // Swiped aside today: only the small tab on the left edge stays
     const mini = $('ssMini'), isMin = ssMinToday();
-    stack.classList.toggle('min', isMin); mini.hidden = !isMin;
+    if (!ssAnim) { stack.classList.toggle('min', isMin); mini.hidden = !isMin; }
     if (isMin) {
       mini.style.setProperty('--c', SSC[nx.p]);
       $('ssMiniLbl').textContent = cur ? 'Práve prebieha' + (runs.length > 1 ? ' · ' + runs.length : '') : 'Najbližšia udalosť';
@@ -1430,8 +1433,69 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
   }
   // Minimized for the current day only (kal-ss-min = date); a new day shows the card again
   function ssMinToday() { return localStorage.getItem('kal-ss-min') === key(new Date()); }
-  function ssSetMin(on) { if (on) localStorage.setItem('kal-ss-min', key(new Date())); else localStorage.removeItem('kal-ss-min'); renderSsNext(new Date()); }
-  $('ssMini').addEventListener('click', ev => { ev.stopPropagation(); ssSetMin(false); });
+  // Put aside / bring back with a smooth morph: a copy of the card flies between its place and the tab on the
+  // left edge while the space under the weather closes or opens, so nothing on the screen jumps.
+  let ssAnim = false;
+  const SS_EASE = 'cubic-bezier(.4,0,.2,1)', SS_MS = 520;
+  function ssFly(from, to, fromO, toO, ms) {
+    const box = $('ssNext'), show = $('show'), sr = show.getBoundingClientRect(), f = box.cloneNode(true);
+    f.removeAttribute('id'); f.classList.add('ssfly'); f.classList.remove('drag');
+    Object.assign(f.style, { left: (to.left - sr.left) + 'px', top: (to.top - sr.top) + 'px', width: to.width + 'px', height: to.height + 'px', transform: '', opacity: '', visibility: '' });
+    show.appendChild(f);
+    const tf = r => 'translate(' + (r.left - to.left) + 'px,' + (r.top - to.top) + 'px) scale(' + (r.width / to.width) + ',' + (r.height / to.height) + ')';
+    const a = f.animate([{ transform: tf(from), opacity: fromO }, { transform: 'none', opacity: toO }], { duration: ms, easing: SS_EASE, fill: 'forwards' });
+    a.onfinish = () => f.remove();
+    return a;
+  }
+  function miniRect() {
+    const mini = $('ssMini'); mini.hidden = false; mini.style.transform = 'none';
+    const r = mini.getBoundingClientRect(); mini.style.transform = ''; return r;
+  }
+  function ssMinimize() {
+    const stack = $('ssStack'), box = $('ssNext'), mini = $('ssMini');
+    if (ssAnim) return; ssAnim = true;
+    const from = box.getBoundingClientRect(), fromO = +getComputedStyle(box).opacity;
+    localStorage.setItem('kal-ss-min', key(new Date()));
+    stack.classList.add('noanim');
+    ssAnim = false; renderSsNext(new Date()); ssAnim = true;   // fills the tab text
+    stack.classList.remove('min');
+    stack.style.height = stack.offsetHeight + 'px'; stack.offsetHeight;
+    stack.classList.remove('noanim');
+    box.classList.add('drag'); box.style.transform = ''; box.style.opacity = '';
+    const tab = miniRect();
+    // The card shrinks toward the tab, keeping its proportions as long as possible
+    const k = tab.height / from.height, to = { left: tab.left, top: tab.top, width: from.width * k, height: tab.height };
+    ssFly(from, to, fromO, 0, SS_MS);
+    stack.classList.add('min'); stack.style.height = '0px';
+    mini.animate([{ transform: 'translateX(-105%)', opacity: 0 }, { transform: 'translateX(6px)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }],
+      { duration: 420, delay: SS_MS - 260, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+    setTimeout(() => { stack.style.height = ''; box.classList.remove('drag'); ssAnim = false; renderSsNext(new Date()); }, SS_MS + 200);
+  }
+  function ssRestore() {
+    const stack = $('ssStack'), box = $('ssNext'), mini = $('ssMini');
+    if (ssAnim) return; ssAnim = true;
+    const tab = mini.getBoundingClientRect();
+    localStorage.removeItem('kal-ss-min');
+    // Measure where the card will end up, without painting the in-between layout
+    stack.classList.add('noanim'); stack.classList.remove('min'); stack.style.height = '';
+    ssAnim = false; renderSsNext(new Date()); ssAnim = true;
+    mini.hidden = false;
+    const h = stack.offsetHeight, to = box.getBoundingClientRect();
+    stack.classList.add('min'); stack.style.height = '0px'; stack.offsetHeight;
+    stack.classList.remove('noanim');
+    stack.classList.remove('min'); stack.style.height = h + 'px';
+    const k = tab.height / to.height, from = { left: tab.left, top: tab.top, width: to.width * k, height: tab.height };
+    box.style.visibility = 'hidden'; stack.querySelectorAll('.ssback').forEach(x => x.style.visibility = 'hidden');
+    const fly = ssFly(from, to, 0, 1, SS_MS);
+    mini.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-105%)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' })
+      .onfinish = function () { mini.hidden = true; this.cancel(); };
+    fly.onfinish = () => {
+      fly.effect.target.remove();
+      box.style.visibility = ''; stack.querySelectorAll('.ssback').forEach(x => { x.style.visibility = ''; x.animate([{ opacity: 0 }, { opacity: 1 }], 220); });
+      stack.style.height = ''; ssAnim = false;
+    };
+  }
+  $('ssMini').addEventListener('click', ev => { ev.stopPropagation(); ssRestore(); });
   function ssGo(i) { if (!ssRuns.length) return; ssSel = evKey(ssRuns[(i + ssRuns.length) % ssRuns.length]); renderSsNext(new Date()); }
   // Swipe on the stack: the top card follows the finger and goes to the back; a swipe never closes the screensaver
   (() => {
@@ -1455,8 +1519,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
       x0 = null; box.classList.remove('drag');
       if (Math.abs(hx) > 70) {
         swiped = true; setTimeout(() => { swiped = false; }, 500);
-        box.style.transform = 'translateX(' + (hx > 0 ? 120 : -120) + '%)'; box.style.opacity = '0';
-        setTimeout(() => { ssSetMin(true); box.classList.add('drag'); box.style.transform = ''; box.style.opacity = ''; requestAnimationFrame(() => box.classList.remove('drag')); }, 250);
+        ssMinimize();
         hx = 0; return;
       }
       if (hx) { box.style.transform = ''; box.style.opacity = ''; hx = 0; swiped = true; setTimeout(() => { swiped = false; }, 500); return; }
