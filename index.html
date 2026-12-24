@@ -374,7 +374,7 @@ html.ssmode, html.ssmode body { background: #16202c; }
 .ssback span { opacity: .75; font-weight: 400; }
 /* Card swiped aside: a small tab on the left edge brings it back (auto-restored the next day) */
 .ssstack.min { display: none; }
-.ssmini { --c: #6f9ae0; position: absolute; left: 0; bottom: calc(22% + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 10px; max-width: 220px; padding: 10px 16px 10px 14px;
+.ssmini { --c: #6f9ae0; position: absolute; left: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 10px; max-width: 220px; padding: 10px 16px 10px 14px;
   border: 1px solid rgba(255,255,255,.18); border-left: 0; border-radius: 0 16px 16px 0; background: rgba(20,28,40,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; font: inherit; text-align: left; cursor: pointer;
   box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: ssminiIn .3s ease; }
 .ssmini::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
