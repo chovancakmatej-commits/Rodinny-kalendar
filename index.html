@@ -429,6 +429,19 @@ html.ssmode, html.ssmode body { background: #16202c; }
 @media (max-width: 700px) { .spbtns .pin { display: none; } }
 .sph { display: flex; align-items: center; gap: 8px; }
 .sph .lbl { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #1ed760; }
+.sfspot { position: relative; }
+.sph button.spdev { flex: 1; width: auto; min-width: 0; height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 10px; justify-content: flex-start; text-align: left; font-size: .8rem; border-color: rgba(255,255,255,.22); }
+.sph button.spdev svg { width: 16px; height: 16px; flex: none; opacity: .8; }
+.sph button.spdev i { font-style: normal; font-size: .7rem; opacity: .7; margin-left: auto; padding-left: 4px; }
+.sph button.spdev[aria-expanded="true"] { border-color: #1ed760; }
+.spdevs { position: absolute; left: 10px; right: 10px; top: 50px; z-index: 5; max-height: calc(100% - 60px); overflow-y: auto; padding: 8px; border-radius: 12px; background: rgba(22,32,44,.97); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 10px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 4px; }
+.spdevs[hidden] { display: none; }
+.spdevs .h { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .65; padding: 2px 6px 4px; }
+.spdevs button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: .95rem; font-weight: 600; background: rgba(255,255,255,.06); }
+.spdevs button:active { background: rgba(255,255,255,.16); }
+.spdevs button.on { color: #1ed760; box-shadow: inset 0 0 0 1px #1ed760; }
+.spdevs button small { margin-left: auto; font-size: .72rem; font-weight: 500; opacity: .75; }
+.spdevs .note { font-size: .78rem; opacity: .75; padding: 4px 6px; line-height: 1.35; }
 .sph .spwho { flex: 1; min-width: 0; font-size: .75rem; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sph button { flex: none; width: 36px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 1rem; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .sph button svg { width: 18px; height: 18px; }
@@ -889,9 +902,10 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     <div class="sfcols" id="ssCols"></div>
     <div class="sftasks" id="ssTasks"></div>
     <div class="sfspot" id="spPanel" role="region" aria-label="Spotify">
-      <div class="sph"><span class="lbl">Spotify</span><span class="spwho" id="spPWho"></span>
+      <div class="sph"><span class="lbl">Spotify</span><button type="button" class="spdev" id="spDevBtn" aria-haspopup="true" aria-expanded="false" title="Kde hrá hudba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/></svg><span class="spwho" id="spPWho"></span><i aria-hidden="true">▾</i></button>
         <button type="button" id="spOpen" aria-label="Otvoriť aplikáciu Spotify" title="Otvoriť Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>
         <button type="button" id="spMin" aria-label="Minimalizovať, vrátiť úlohy" title="Minimalizovať"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button></div>
+      <div class="spdevs" id="spDevs" hidden></div>
       <div class="spnow"><img id="spPArt" alt=""><div class="spinfo"><div class="spt" id="spPTitle"></div><div class="spa" id="spPArtist"></div></div></div>
       <div class="spbar"><span id="spPos">0:00</span><span class="tr"><i id="spProg"></i></span><span id="spDur">0:00</span></div>
       <div class="spbtns spctl">
@@ -2444,7 +2458,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
   function next() { if (!slides.length || (slides.length === 1 && slides[0].classList.contains('on'))) return; slides.forEach(s => s.classList.remove('on')); void slides[si].offsetWidth; slides[si].classList.add('on'); si = (si + 1) % slides.length; }
   function startShow() { if (!$('lock').hidden || !$('tdDlg').hidden || !$('phDlg').hidden || !$('evDlg').hidden || !$('wxDlg').hidden || !$('padDlg').hidden || !$('nmDlg').hidden || !$('slDlg').hidden || !$('xmDlg').hidden || !$('sleep').hidden || !$('spDlg').hidden) return; show.hidden = false; renderSsDay(); spPoll(); next(); sTimer = setInterval(next, slideMs()); }
   $('ssBtn').addEventListener('click', e => { e.stopPropagation(); clearTimeout(idleTimer); startShow(); });
-  function stopShow() { show.hidden = true; clearInterval(sTimer); armIdle(); markTasksSeen(); }
+  function stopShow() { show.hidden = true; spDevClose(); clearInterval(sTimer); armIdle(); markTasksSeen(); }
   // Dark root background and status bar colour while the screensaver is visible
   new MutationObserver(() => {
     const on = !show.hidden;
@@ -2539,7 +2553,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     $('spPTitle').textContent = $('spTitle').textContent;
     $('spPArtist').textContent = it ? spBy(it) : $('spArtist').textContent;
     const who = sp.accts.length > 1 && sp.cur && sp.cur.name ? sp.cur.name.split(' ')[0] : '';
-    $('spPWho').textContent = [who, dev && dev.name].filter(Boolean).join(' · ');
+    $('spPWho').textContent = [who, dev ? dev.name : 'Vybrať zariadenie'].filter(Boolean).join(' · ');
     $('spPPlay').innerHTML = spPlayIco(st && st.is_playing);
     $('spShuf').classList.toggle('on', !!(st && st.shuffle_state));
     const vol = dev && dev.volume_percent != null ? dev.volume_percent : null;
@@ -2628,7 +2642,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     location.href = 'intent://' + path + '#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
   }
   function spPin(on) {
-    spPinned = on; store.set('kal-sp-pin', on ? '1' : '0');
+    spDevClose(); spPinned = on; store.set('kal-sp-pin', on ? '1' : '0');
     clearTimeout(spTimer); spBig(false); sp.qAt = 0;
     spRender(); if (on) spPoll();
   }
@@ -2656,6 +2670,30 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     else spCmd('/play', 'PUT', { uris: [uri] });
   });
   $('spMin').addEventListener('click', () => spPin(false));
+  // Where the music plays: Spotify Connect devices of the shown account; a tap moves playback there
+  const spDevType = t => ({ smartphone: 'mobil', computer: 'počítač', tablet: 'tablet', speaker: 'reproduktor', tv: 'TV', castvideo: 'Chromecast', castaudio: 'Chromecast' })[String(t || '').toLowerCase()] || '';
+  function spDevClose() { $('spDevs').hidden = true; $('spDevBtn').setAttribute('aria-expanded', 'false'); }
+  async function spDevOpen() {
+    const box = $('spDevs');
+    box.hidden = false; $('spDevBtn').setAttribute('aria-expanded', 'true');
+    box.innerHTML = '<div class="h">Kde hrať</div><div class="note">Hľadám zariadenia…</div>';
+    let list = null;
+    try { const r = sp.cur ? await spFetch(sp.cur, '/me/player/devices') : null; list = (r && r.devices) || []; } catch (e) { list = null; }
+    if (box.hidden) return;
+    if (!list) { box.innerHTML = '<div class="h">Kde hrať</div><div class="note">Spotify teraz neodpovedá, skús znova.</div>'; return; }
+    box.innerHTML = '<div class="h">Kde hrať</div>' + list.map(d => '<button type="button" data-id="' + esc(d.id || '') + '"' + (d.is_active ? ' class="on"' : '') + (d.id ? '' : ' disabled') + '>' + esc(d.name) +
+      '<small>' + esc(d.is_active ? 'hrá tu' : spDevType(d.type)) + '</small></button>').join('') +
+      '<div class="note">' + (list.length ? '' : 'Spotify nevidí žiadne zariadenie. ') + 'Zariadenie sa tu ukáže, keď je zapnuté a má otvorený Spotify (na reproduktore stačí, aby bol zapnutý).</div>';
+  }
+  $('spDevBtn').addEventListener('click', () => { if ($('spDevs').hidden) spDevOpen(); else spDevClose(); });
+  $('spDevs').addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-id]'); if (!b || !b.dataset.id) return;
+    spDevClose();
+    if (b.classList.contains('on')) return;
+    try { await spFetch(sp.cur, '/me/player', 'PUT', { device_ids: [b.dataset.id], play: true }); sp.msg = ''; }
+    catch (e) { sp.msg = e.message === 'premium' ? 'Ovládanie Spotify vyžaduje Premium' : 'Na toto zariadenie sa nepodarilo prepnúť'; spRender(); }
+    sp.qAt = 0; setTimeout(spPoll, 1200);
+  });
   $('spOpen').addEventListener('click', spOpenApp);
   $('spPPlay').addEventListener('click', () => spCmd(sp.state && sp.state.is_playing ? '/pause' : '/play', 'PUT'));
   $('spPNext').addEventListener('click', () => spCmd('/next', 'POST'));
