@@ -2611,6 +2611,9 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     spRender();
   }
   async function spCmd(path, method, body) {
+    // Always aim at the speaker shown on screen, so Spotify never moves playback to another device (tablet, phone…)
+    const dev = sp.state && sp.state.device;
+    if (dev && dev.id) path += (path.includes('?') ? '&' : '?') + 'device_id=' + encodeURIComponent(dev.id);
     try { await spApi(path, method, body); sp.qAt = 0; }
     catch (e) { sp.msg = e.message === 'nodevice' ? 'Najprv spusti Spotify na niektorom zariadení' : e.message === 'premium' ? (/volume/.test(path) ? 'Toto zariadenie nedovolí meniť hlasitosť' : 'Ovládanie Spotify vyžaduje Premium') : 'Príkaz sa nepodaril'; spRender(); }
     setTimeout(spPoll, 600);
@@ -2637,9 +2640,15 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     if ($('ssSpot').classList.contains('big')) { if (matchMedia('(max-width: 700px)').matches) spOpenApp(); else spPin(true); return; }
     spBig(true); spShrinkLater();
   });
+  // A finger that scrolls the list must not start a song: only a short, still tap on a row counts
+  let spTap = null;
+  $('spQueue').addEventListener('pointerdown', ev => { spTap = { x: ev.clientX, y: ev.clientY, t: Date.now(), top: $('spQueue').scrollTop }; });
+  $('spQueue').addEventListener('scroll', () => { spTap = null; }, { passive: true });
   $('spPanel').addEventListener('click', ev => {
     ev.stopPropagation();
     const li = ev.target.closest('li.go'); if (!li) return;
+    const tap = spTap; spTap = null;
+    if (!tap || Math.hypot(ev.clientX - tap.x, ev.clientY - tap.y) > 10 || Date.now() - tap.t > 600 || $('spQueue').scrollTop !== tap.top) return;
     const uri = li.dataset.uri, ctx = sp.state && sp.state.context && sp.state.context.uri;
     // "Play next": add to Spotify's queue (the playlist itself stays as it is)
     if (ev.target.closest('.nx')) { sp.nextUri = uri; spCmd('/queue?uri=' + encodeURIComponent(uri), 'POST'); return; }
@@ -2681,7 +2690,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     sp.client = id; store.set('kal-sp-client', id); spLogin();
   });
   spRender();
-  setInterval(() => { if (!$('show').hidden) spPoll(); }, 5000);
+  setInterval(() => { if (!$('show').hidden && !document.hidden) spPoll(); }, 5000);
 
   // ---------- sleep: by button, or every night on a schedule ----------
   let slCfg = { on: false, from: '23:00', to: '06:30' };
