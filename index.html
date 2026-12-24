@@ -2589,6 +2589,8 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     sp.devices = null; sp.msg = '';
     if (pick) {
       sp.cur = pick.a; sp.state = pick.st; sp.at = Date.now();
+      // Quick taps on −/+: keep the value just set until the speaker reports it back
+      if (sp.volSet && Date.now() - sp.volSet.at < 4000 && pick.st.device) pick.st.device.volume_percent = sp.volSet.v;
       // What plays next: only while pinned, again when the song changes or every 20 s
       const uri = pick.st.item.uri;
       if (spPinned && (sp.qFor !== uri || Date.now() - (sp.qAt || 0) > 20000)) {
@@ -2653,10 +2655,10 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
   const spVol = d => {
     const dev = sp.state && sp.state.device; if (!dev || dev.volume_percent == null) return;
     const v = Math.max(0, Math.min(100, Math.round((dev.volume_percent + d) / 5) * 5));
-    dev.volume_percent = v; spRenderPanel(); spCmd('/volume?volume_percent=' + v, 'PUT');
+    dev.volume_percent = v; sp.volSet = { v, at: Date.now() }; spRenderPanel(); spCmd('/volume?volume_percent=' + v, 'PUT');
   };
-  $('spVolDn').addEventListener('click', () => spVol(-10));
-  $('spVolUp').addEventListener('click', () => spVol(10));
+  $('spVolDn').addEventListener('click', () => spVol(-5));
+  $('spVolUp').addEventListener('click', () => spVol(5));
   setInterval(() => { if (spPinned && !$('show').hidden && sp.state && sp.state.is_playing) spProgress(); }, 1000);
   $('ssSpot').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target === $('ssSpot')) $('ssSpot').click(); });
   $('spPlay').addEventListener('click', () => spCmd(sp.state && sp.state.is_playing ? '/pause' : '/play', 'PUT'));
