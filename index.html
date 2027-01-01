@@ -99,6 +99,16 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 0.8rem; text-tran
 .cell.today .n { background: var(--today); color: var(--today-ink); }
 .cell.sel:not(.today) { box-shadow: inset 0 0 0 2px var(--p-work); }
 .cell .ln + .ln { margin-top: 2px; }
+.cell .dh { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; flex: none; }
+.cell .mn { font-size: .76rem; font-weight: 600; color: var(--muted); line-height: 1.2; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cell .mn:empty { display: none; }
+.cell .hol { flex: none; font-size: .74rem; font-weight: 700; line-height: 1.2; color: var(--p-work); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cell .hol.off, .cell.hday .n { color: #d9534f; }
+.cell.today.hday .n { color: var(--today-ink); }
+.dmn { font-family: var(--body, inherit); font-size: .8rem; font-weight: 600; color: var(--muted); margin-left: 10px; text-transform: none; letter-spacing: 0; }
+.grid.slide-l { animation: slideL .28s ease; } .grid.slide-r { animation: slideR .28s ease; }
+@keyframes slideL { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes slideR { from { transform: translateX(-40px); opacity: .3; } to { transform: none; opacity: 1; } }
 .cell .evs { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; padding-bottom: 2px; }
 .cell .evs::-webkit-scrollbar { display: none; }
 .cell .evs .ln + .ln { margin-top: 0; }
@@ -669,6 +679,12 @@ button.ss.ib.xon { color: var(--sk-a, #2f86d8); border-color: color-mix(in srgb,
 .xmas .ssbg i:nth-child(2) { background: radial-gradient(circle at 50% 50%, var(--o2), transparent 70%); }
 .xmas .ssbg i:nth-child(3) { background: radial-gradient(circle, var(--o3), transparent 70%); }
 .xmas .ssbg i:nth-child(4) { background: linear-gradient(135deg, var(--o4), transparent 75%); }
+.ssday { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ssgr { font-family: var(--display); font-size: clamp(1.3rem, 4.2vh, 2.2rem); font-weight: 700; letter-spacing: .02em; color: var(--sk-a, #f1d48c); }
+.sshol { font-size: clamp(1rem, 2.8vh, 1.4rem); font-weight: 600; opacity: .95; }
+.sshol .off { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; margin-left: 6px; vertical-align: 2px; opacity: .85; }
+.ssmn { font-size: clamp(1rem, 2.8vh, 1.4rem); font-weight: 500; opacity: .9; }
+.ssmn b { font-weight: 700; }
 .ssxm { font-family: var(--display); font-size: clamp(1rem, 3vh, 1.5rem); font-weight: 600; letter-spacing: .06em; color: var(--sk-a, #f1d48c); margin-top: 6px; }
 .xmas .ssframe { border-color: color-mix(in srgb, var(--sk-a) 45%, transparent); }
 .ssdeco { position: absolute; left: 0; bottom: 0; width: calc(100% - min(440px, 38vw) - 48px); height: 28vh; pointer-events: none; }
@@ -882,7 +898,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
   <div class="ssdeco" id="ssDeco" aria-hidden="true" hidden></div>
   <button type="button" class="ssmini" id="ssMini" hidden aria-label="Zobraziť prebiehajúcu udalosť"><div style="min-width:0"><b id="ssMiniLbl">Práve prebieha</b><span id="ssMiniTxt"></span></div><i aria-hidden="true">›</i></button>
   <div class="ssmain">
-    <div class="glass clockcard"><div class="bigclock tnum" id="ssClock"></div><div class="ssdate" id="ssDate"></div><div class="ssxm" id="ssXm" hidden></div></div>
+    <div class="glass clockcard"><div class="bigclock tnum" id="ssClock"></div><div class="ssdate" id="ssDate"></div><div class="ssday" id="ssDay" hidden></div><div class="ssxm" id="ssXm" hidden></div></div>
     <div class="ssrow">
       <div class="glass sswx" id="ssWx" hidden></div>
       <div class="ssstack" id="ssStack"><div class="glass ssnow" id="ssNext"></div></div>
@@ -1016,6 +1032,94 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
 
   const isNow = (e, n) => !e.allDay && e.e > n;
 
+  // ---------- name days (official Slovak calendar) and holidays / notable days ----------
+  const MENINY = [
+    '|Alexandra, Karina|Daniela|Drahoslav|Andrea|Antónia|Bohuslava|Severín|Alexej|Dáša|Malvína|Ernest|Rastislav|Radovan|Dobroslav|Kristína|Nataša|Bohdana|Drahomíra, Mário, Sára|Dalibor|Vincent|Zora|Miloš|Timotej|Gejza|Tamara|Bohuš|Alfonz|Gašpar|Ema|Emil',
+    'Tatiana|Erik, Erika|Blažej|Veronika|Agáta|Dorota|Vanda|Zoja|Zdenko|Gabriela|Dezider|Perla|Arpád|Valentín|Pravoslav|Ida, Liana|Miloslava|Jaromír|Vlasta|Lívia|Eleonóra|Etela|Roman, Romana|Matej|Frederik, Frederika|Viktor|Alexander|Zlatica|Radomír',
+    'Albín|Anežka|Bohumil, Bohumila|Kazimír|Fridrich|Radoslav, Radoslava|Tomáš|Alan, Alana|Františka|Branislav, Bruno|Angela, Angelika|Gregor|Vlastimil|Matilda|Svetlana|Boleslav|Ľubica|Eduard|Jozef|Víťazoslav|Blahoslav|Beňadik|Adrián|Gabriel|Marián|Emanuel|Alena|Soňa|Miroslav|Vieroslava|Benjamín',
+    'Hugo|Zita|Richard|Izidor|Miroslava|Irena|Zoltán|Albert|Milena|Igor|Július|Estera|Aleš|Justína|Fedor|Dana, Danica|Rudolf|Valér|Jela|Marcel|Ervín|Slavomír|Vojtech|Juraj|Marek|Jaroslava|Jaroslav|Jarmila|Lea|Anastázia',
+    '|Žigmund|Galina, Timea|Florián|Lesana|Hermína|Monika|Ingrida|Roland|Viktória|Blažena|Pankrác|Servác|Bonifác|Žofia|Svetozár|Gizela|Viola|Gertrúda|Bernard|Zina|Júlia, Juliana|Želmíra|Ela|Urban|Dušan|Iveta|Viliam|Vilma|Ferdinand|Petrana',
+    'Žaneta|Oxana, Xénia|Karolína|Lenka|Laura|Norbert|Róbert|Medard|Stanislava|Margaréta|Dobroslava|Zlatko|Anton|Vasil|Vít|Bianka, Blanka|Adolf|Vratislav|Alfréd|Valéria|Alojz|Paulína|Sidónia|Ján|Tadeáš, Olívia|Adriána|Ladislav, Ladislava|Beáta|Peter, Pavol, Petra|Melánia',
+    'Diana|Berta|Miloslav|Prokop|Cyril, Metod|Patrik, Patrícia|Oliver|Ivan|Lujza|Amália|Milota|Nina|Margita|Kamil|Henrich|Drahomír|Bohuslav|Kamila|Dušana|Eliáš, Iľja|Daniel|Magdaléna|Oľga|Vladimír|Jakub|Anna, Hana|Božena|Krištof|Marta|Libuša|Ignác',
+    'Božidara|Gustáv|Jerguš|Dominik, Dominika|Hortenzia|Jozefína|Štefánia|Oskár|Ľubomíra|Vavrinec|Zuzana|Darina|Ľubomír|Mojmír|Marcela|Leonard|Milica|Elena, Helena|Lýdia|Anabela|Jana|Tichomír|Filip|Bartolomej|Ľudovít|Samuel|Silvia|Augustín|Nikola|Ružena|Nora',
+    'Drahoslava|Linda|Belo|Rozália|Regína|Alica|Marianna|Miriama|Martina|Oleg|Bystrík|Mária|Ctibor|Ľudomil|Jolana|Ľudmila|Olympia|Eugénia|Konštantín|Ľuboslav, Ľuboslava|Matúš|Móric|Zdenka|Ľubor|Vladislav|Edita|Cyprián|Václav|Michal, Michaela|Jarolím',
+    'Arnold|Levoslav|Stela|František|Viera|Natália|Eliška|Brigita|Dionýz|Slavomíra|Valentína|Maximilián|Koloman|Boris|Terézia, Tereza|Vladimíra|Hedviga|Lukáš|Kristián|Vendelín|Uršuľa|Sergej|Alojzia|Kvetoslava|Aurel|Demeter|Sabína|Dobromila|Klára|Šimon, Simona|Aurélia',
+    'Denis, Denisa||Hubert|Karol|Imrich|Renáta|René|Bohumír|Teodor|Tibor|Martin, Maroš|Svätopluk|Stanislav|Irma|Leopold|Agnesa|Klaudia|Eugen|Alžbeta|Félix|Elvíra|Cecília|Klement|Emília|Katarína|Kornel|Milan|Henrieta|Vratko|Andrej, Ondrej',
+    'Edmund|Bibiána|Oldrich|Barbora|Oto|Mikuláš|Ambróz|Marína|Izabela|Radúz|Hilda|Otília|Lucia|Branislava, Bronislava|Ivica|Albína|Kornélia|Sláva|Judita|Dagmara, Dagmar|Bohdan|Adela|Nadežda|Adam, Eva||Štefan|Filoména|Ivana, Ivona|Milada|Dávid|Silvester'
+  ].map(m => m.split('|'));
+  function meniny(d) { return MENINY[d.getMonth()][d.getDate() - 1] || ''; }
+  // Easter Sunday (Gregorian, anonymous algorithm)
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31);
+    return new Date(y, mo - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  }
+  // nth (1-based, negative = from the end) weekday wd (0 = Sunday) of month mo
+  function nthWd(y, mo, wd, nth) {
+    if (nth > 0) { const f = new Date(y, mo, 1); return new Date(y, mo, 1 + ((wd - f.getDay() + 7) % 7) + 7 * (nth - 1)); }
+    const l = new Date(y, mo + 1, 0); return new Date(y, mo, l.getDate() - ((l.getDay() - wd + 7) % 7));
+  }
+  // t = name, g = greeting for the screensaver, off = day off work (sviatok / deň pracovného pokoja)
+  const FIXED = {
+    '1-1': [{ t: 'Nový rok', g: 'Šťastný nový rok!' }, { t: 'Deň vzniku Slovenskej republiky', off: 1 }],
+    '1-6': [{ t: 'Zjavenie Pána (Traja králi)', off: 1 }],
+    '2-14': [{ t: 'Valentín' }],
+    '3-8': [{ t: 'Medzinárodný deň žien' }],
+    '3-28': [{ t: 'Deň učiteľov' }],
+    '5-1': [{ t: 'Sviatok práce', off: 1 }],
+    '5-8': [{ t: 'Deň víťazstva nad fašizmom', off: 1 }],
+    '6-1': [{ t: 'Medzinárodný deň detí' }],
+    '7-5': [{ t: 'Sviatok sv. Cyrila a Metoda', off: 1 }],
+    '8-29': [{ t: 'Výročie SNP', off: 1 }],
+    '9-1': [{ t: 'Deň Ústavy SR' }],
+    '9-15': [{ t: 'Sedembolestná Panna Mária', off: 1 }],
+    '10-28': [{ t: 'Deň vzniku česko-slovenského štátu' }],
+    '10-31': [{ t: 'Halloween' }],
+    '11-1': [{ t: 'Sviatok všetkých svätých', off: 1 }],
+    '11-2': [{ t: 'Pamiatka zosnulých' }],
+    '11-17': [{ t: 'Deň boja za slobodu a demokraciu' }],
+    '12-6': [{ t: 'Mikuláš' }],
+    '12-24': [{ t: 'Štedrý deň', g: 'Veselé Vianoce!', off: 1 }],
+    '12-25': [{ t: 'Prvý sviatok vianočný', g: 'Veselé Vianoce!', off: 1 }],
+    '12-26': [{ t: 'Druhý sviatok vianočný', g: 'Veselé Vianoce!', off: 1 }],
+    '12-31': [{ t: 'Silvester', g: 'Silvester' }]
+  };
+  // Days that were temporarily not days off (consolidation law): year -> 'M-D' list
+  const NOT_OFF = { 2026: ['5-8', '9-15'] };
+  const dayInfoCache = {};
+  function dayInfo(d) {
+    const y = d.getFullYear();
+    if (!dayInfoCache[y]) {
+      const map = {}, add = (dt, it) => { const k = (dt.getMonth() + 1) + '-' + dt.getDate(); (map[k] = map[k] || []).push(it); };
+      Object.keys(FIXED).forEach(k => { map[k] = FIXED[k].map(it => (NOT_OFF[y] || []).includes(k) ? Object.assign({}, it, { off: 0 }) : it); });
+      const e = easter(y), ed = n => new Date(y, e.getMonth(), e.getDate() + n);
+      add(ed(-46), { t: 'Popolcová streda' });
+      add(ed(-7), { t: 'Kvetná nedeľa' });
+      add(ed(-2), { t: 'Veľký piatok', off: 1 });
+      add(ed(0), { t: 'Veľkonočná nedeľa', g: 'Veselú Veľkú noc!' });
+      add(ed(1), { t: 'Veľkonočný pondelok', g: 'Veselú Veľkú noc!', off: 1 });
+      add(ed(39), { t: 'Nanebovstúpenie Pána' });
+      add(ed(49), { t: 'Turíce' });
+      add(nthWd(y, 4, 0, 2), { t: 'Deň matiek', g: 'Všetko najlepšie, mamy!' });
+      add(nthWd(y, 5, 0, 3), { t: 'Deň otcov' });
+      add(nthWd(y, 2, 0, -1), { t: 'Letný čas (hodiny o 1 h dopredu)' });
+      add(nthWd(y, 9, 0, -1), { t: 'Zimný čas (hodiny o 1 h späť)' });
+      add(new Date(y, 11, 24 - new Date(y, 11, 24).getDay() - 21), { t: '1. adventná nedeľa' });
+      dayInfoCache[y] = map;
+    }
+    return dayInfoCache[y][(d.getMonth() + 1) + '-' + d.getDate()] || [];
+  }
+  // Screensaver line under the date: greeting / holiday + who has a name day today
+  function renderSsDayInfo(n) {
+    const hol = dayInfo(n), mn = meniny(n), g = (hol.find(h => h.g) || {}).g || '';
+    const names = hol.map(h => h.t).filter(t => t !== g).join(' · ');
+    const off = hol.some(h => h.off);
+    $('ssDay').innerHTML = (g ? '<div class="ssgr">' + esc(g) + '</div>' : '') +
+      (names ? '<div class="sshol">' + esc(names) + (off ? ' <span class="off">deň voľna</span>' : '') + '</div>' : '') +
+      (mn ? '<div class="ssmn">Meniny má <b>' + esc(mn) + '</b></div>' : '');
+    $('ssDay').hidden = !(g || names || mn);
+  }
   function renderWeek() {
     const n = new Date();
     const month = view === 'month';
@@ -1060,10 +1164,15 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
       const evs = byDay[key(d)] || [];
       const vis = sameDay(d, today) ? evs.filter(e => e.allDay || e.e > n) : evs;
       const shown = vis.slice(0, maxLines);
-      b.innerHTML = '<span class="n tnum">' + d.getDate() + '</span>' + (month ? '' : '<div class="evs">') +
+      const hol = dayInfo(d), mn = meniny(d);
+      if (hol.some(h => h.off)) b.classList.add('hday');
+      if (hol.length) b.title = hol.map(h => h.t).join(' · ');
+      b.innerHTML = (month ? '<span class="n tnum">' + d.getDate() + '</span>' :
+        '<div class="dh"><span class="n tnum">' + d.getDate() + '</span><span class="mn">' + esc(mn) + '</span></div>' +
+        hol.filter(h => h.t !== mn).map(h => '<span class="hol' + (h.off ? ' off' : '') + '">' + esc(h.t) + '</span>').join('') + '<div class="evs">') +
         shown.map(e => '<span class="ln' + (e.imp ? ' imp' : '') + (isHl(e) ? ' hl' : '') + (isKid(e) ? ' kid' : '') + '" data-i="' + e.i + '" style="--c:' + C[e.p] + '">' + (e.allDay || !sameDay(e.s, d) ? '' : hm(e.s) + ' ') + (e.imp ? '! ' : '') + esc(e.t) + '</span>').join('') +
         (vis.length > maxLines ? '<span class="more">+' + (vis.length - maxLines) + ' ďalšie</span>' : '') + (month ? '' : '</div>');
-      b.setAttribute('aria-label', d.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + evs.length + ' udalostí');
+      b.setAttribute('aria-label', d.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' }) + (hol.length ? ', ' + hol.map(h => h.t).join(', ') : '') + (mn ? ', meniny ' + mn : '') + ', ' + evs.length + ' udalostí');
       b.addEventListener('click', ev => {
         selected = d; renderDay();
         const ln = ev.target.closest('.ln'); if (ln) openEvent(events[ln.dataset.i]);
@@ -1085,6 +1194,22 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     view = v; store.set('kal-view', v); anchor = new Date(selected);
     renderWeek(); renderDay();
   }
+  // Swipe left/right on the calendar grid = next/previous week (month); vertical scrolling of day columns still works
+  (function () {
+    const g = document.querySelector('.grid-wrap');
+    let x0 = null, y0 = 0, t0 = 0, block = false;
+    g.addEventListener('touchstart', ev => { if (ev.touches.length !== 1) { x0 = null; return; } x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+    g.addEventListener('touchend', ev => {
+      if (x0 === null || view === 'tasks') return;
+      const t = ev.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 900) return;
+      block = true; setTimeout(() => { block = false; }, 400);
+      const dir = dx < 0 ? 1 : -1;
+      shift(dir);
+      const gr = $('grid'); gr.classList.remove('slide-l', 'slide-r'); void gr.offsetWidth; gr.classList.add(dir > 0 ? 'slide-l' : 'slide-r');
+    }, { passive: true });
+    g.addEventListener('click', ev => { if (block) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  })();
   $('prevBtn').addEventListener('click', () => shift(-1));
   $('nextBtn').addEventListener('click', () => shift(1));
   $('todayBtn').addEventListener('click', () => { anchor = today; selected = today; renderWeek(); renderDay(); });
@@ -1096,6 +1221,8 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     cells.forEach(([b, d]) => b.classList.toggle('sel', sameDay(d, selected)));
     const isToday = sameDay(selected, today);
     $('dayTitle').textContent = isToday ? 'Dnes' : selected.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
+    { const mn = meniny(selected), hol = dayInfo(selected).map(h => h.t).join(' · ');
+      if (hol || mn) { const sp = document.createElement('span'); sp.className = 'dmn'; sp.textContent = [hol, mn && 'meniny: ' + mn].filter(Boolean).join(' · '); $('dayTitle').appendChild(sp); } }
     $('addEv').href = newEventUrl(selected);
     const n = new Date();
     const evs = byDay[key(selected)] || [];
@@ -1598,6 +1725,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
     $('clock').textContent = hm(n); $('ssClock').textContent = hm(n);
     $('date').textContent = n.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
     $('ssDate').textContent = $('date').textContent;
+    renderSsDayInfo(n);
     renderNow(n); renderSsNext(n);
     if (!$('show').hidden) renderSsDay();
     if (sameDay(selected, today)) renderDay();
@@ -3041,7 +3169,7 @@ body:has(#show.ownbg:not([hidden])) .skband { display: none; }
       if (sk !== activeSkin) { activeSkin = sk; buildSlides(); }
       $('xmBtn').classList.toggle('xon', state.on);
       $('xmBtn').setAttribute('aria-pressed', state.on);
-      const gr = state.on ? greeting(new Date()) : '';
+      const gr = state.on && !dayInfo(new Date()).some(h => h.g) ? greeting(new Date()) : '';
       $('ssXm').textContent = gr; $('ssXm').hidden = !gr;
       draw();
       // No skin: the screensaver shows the weather outside instead (only while it is open)
